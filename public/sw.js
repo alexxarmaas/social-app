@@ -24,3 +24,22 @@ self.addEventListener("fetch", event => {
     return await cache.match(OFFLINE) || new Response("Tramassso: sin conexión.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});
   }));
 });
+
+/* Generic notifications only; never trust a remote payload as a destination. */
+self.addEventListener("push", event => {
+  event.waitUntil(self.registration.showNotification("Tramassso", {
+    body:"Tienes un aviso de Tramassso. Abre la app para consultarlo.",
+    icon:"/pwa-icon/192",
+    tag:"tramassso-notification"
+  }));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const target=new URL("/notifications",self.location.origin).href;
+    const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    const existing=windows.find(client=>client.url===target);
+    if(existing)return existing.focus();
+    return self.clients.openWindow(target);
+  })());
+});
