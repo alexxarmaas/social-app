@@ -14,7 +14,7 @@ const primary = [
   { href: "/clubs", label: "Clubes", icon: "clubs" },
   { href: "/events", label: "Eventos", icon: "events" },
   { href: "/routes", label: "Rutas", icon: "routes" },
-  { href: "/partners", label: "Colaboradores", icon: "partners" },
+  { href: "/partners", label: "Directorio", icon: "partners" },
 ] satisfies { href: string; label: string; icon: TramasssoIconName }[];
 
 export default function WebsiteNav({ registrationOpen, socialOpen }: { registrationOpen: boolean; socialOpen: boolean }) {
