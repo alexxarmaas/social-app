@@ -458,3 +458,24 @@ model CommunityRateLimit {
   count Int @default(0)
   resetAt DateTime
 }
+
+
+// Server-only editorial entries. Existing bundled guides remain available.
+model EditorialEntry {
+  slug String @id
+  title String
+  description String
+  category String
+  coverUrl String?
+  coverAlt String?
+  seoTitle String?
+  seoDescription String?
+  sections Json
+  related Json
+  status String @default("draft")
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, publishedAt])
+}
