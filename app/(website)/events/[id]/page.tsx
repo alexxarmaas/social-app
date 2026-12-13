@@ -90,12 +90,6 @@ export default async function EventDetailsPage({ params }: EventPageProps) {
       name: event.location,
       address: event.location,
     },
-    ...(event.external_registration_url && new Date(event.date).getTime() >= Date.now() ? {
-      offers: {
-        "@type": "Offer",
-        url: event.external_registration_url,
-      },
-    } : {}),
     ...(event.organizer_name ? {
       organizer: {
         "@type": "Organization",
