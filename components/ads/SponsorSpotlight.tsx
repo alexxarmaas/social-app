@@ -26,7 +26,7 @@ export default async function SponsorSpotlight({ placement }: { placement: "home
           {partner.description ? <p className="mt-3 line-clamp-2 text-sm leading-6 text-zinc-400">{partner.description}</p> : null}
         </div>
         {destination ? (
-          <TrackSponsorClick sponsorName={partner.name} websiteUrl={destination} placement={placement}
+          <TrackSponsorClick sponsorName={partner.name} partnerId={partner.id} destination={partner.website_url?"website":"instagram"} websiteUrl={destination} placement={placement}
             className="trm-action w-full md:w-auto">
             Visitar colaborador <TramasssoIcon name="arrow" size="sm" frame={false} />
           </TrackSponsorClick>

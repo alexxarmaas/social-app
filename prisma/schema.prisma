@@ -497,3 +497,16 @@ model CarProjectEntry {
 
   @@index([carId, isPublic, occurredOn])
 }
+
+
+// Daily anonymous aggregate of outbound clicks, not impressions or unique users.
+model SponsorClickDaily {
+  day DateTime @db.Date
+  partnerId String
+  placement String
+  destination String
+  clicks Int @default(0)
+
+  @@id([day, partnerId, placement, destination])
+  @@index([partnerId, day])
+}

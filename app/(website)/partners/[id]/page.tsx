@@ -121,12 +121,12 @@ export default async function PartnerDetailsPage({ params }: PartnerPageProps) {
             Volver al directorio
           </Link>
           {partner.website_url ? (
-            <TrackSponsorClick sponsorName={partner.name} websiteUrl={partner.website_url} className="racing-button inline-flex justify-center rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] transition">
+            <TrackSponsorClick sponsorName={partner.name} partnerId={partner.id} destination="website" placement="profile" websiteUrl={partner.website_url} className="racing-button inline-flex justify-center rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] transition">
               Visitar web
             </TrackSponsorClick>
           ) : null}
           {partner.instagram_url ? (
-            <TrackSponsorClick sponsorName={`${partner.name} · Instagram`} websiteUrl={partner.instagram_url} className="inline-flex justify-center rounded-full border border-zinc-800 px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] text-zinc-300 transition hover:border-red-500/60 hover:text-white">
+            <TrackSponsorClick sponsorName={`${partner.name} · Instagram`} partnerId={partner.id} destination="instagram" placement="profile" websiteUrl={partner.instagram_url} className="inline-flex justify-center rounded-full border border-zinc-800 px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] text-zinc-300 transition hover:border-red-500/60 hover:text-white">
               Instagram
             </TrackSponsorClick>
           ) : null}
