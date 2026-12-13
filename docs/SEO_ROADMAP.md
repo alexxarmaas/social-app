@@ -13,3 +13,7 @@ Primera entrega: dominio canónico www, eliminación de canonical global, metada
 - Calendario por meses en horario canario, con fechas procedentes del catálogo existente.
 - Archivo /galerias reutiliza fotos ya publicadas desde el panel de eventos. Sin imágenes no se indexa ni entra en el sitemap.
 - Las fichas de eventos con fecha pasada dejan de mostrar formularios o CTA de inscripción. No modifica la base de datos ni los registros.
+
+## SEO geográfico y dependencias
+- Landings por isla basadas en los eventos reales del catálogo; URLs estables bajo /events/islas/. Solo se indexan y se incluyen en sitemap cuando hay al menos dos eventos y la consulta ha sido correcta. No se inventan fechas ni se clasifica por provincia ambigua. El futuro modelo de datos debería permitir seleccionar la isla explícitamente desde el gestor de eventos.
+- Auditoría npm de dependencias de ejecución, separada del lint y build; no se ejecuta npm audit fix --force. Revisar el resultado y corregir por paquete en una rama aislada.

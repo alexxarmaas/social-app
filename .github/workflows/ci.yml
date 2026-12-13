@@ -26,6 +26,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Audit production dependencies (report only)
+        continue-on-error: true
+        run: npm run audit:production
       - run: npm run check
       - run: npm run build
 
