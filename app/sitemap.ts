@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const editorialArticles = await listPublishedEditorialArticles();
   const paths = [
     "", "/garage", "/empezar", "/members", "/community", "/clubs", "/events", "/routes",
-    "/partners", "/anunciarse", "/about", "/who-are-we", "/privacidad", "/revista",
+    "/partners", "/anunciarse", "/about", "/who-are-we", "/privacidad", "/revista", "/instalar",
   ];
   const entries: MetadataRoute.Sitemap = paths.map((path) => ({
     url: new URL(path || "/", metadataBase).toString(),

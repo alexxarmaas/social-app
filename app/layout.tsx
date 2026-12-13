@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   title: "Tramassso | Eventos y rutas de motor en Gran Canaria",
   description: "Eventos deportivos, rutas de conduccion y experiencias premium para la comunidad del motor en Gran Canaria.",
   metadataBase,
+  appleWebApp: { capable: true, title: "Tramassso", statusBarStyle: "black-translucent" },
+  icons: { apple: [{ url: "/pwa-icon/180", sizes: "180x180", type: "image/png" }] },
   openGraph: {
     title: "Tramassso | Eventos y rutas de motor en Gran Canaria",
     description: "Eventos deportivos, rutas de conduccion y experiencias premium para la comunidad del motor en Gran Canaria.",
@@ -37,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
+  themeColor: "#08090a",
   width: "device-width",
   initialScale: 1,
 };

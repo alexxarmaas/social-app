@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    return [{
+    return [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] }, { source: "/tramassso-offline.html", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }, {
       source: "/:path*",
       headers: [
         { key: "X-Content-Type-Options", value: "nosniff" },
