@@ -4,7 +4,7 @@ import { serializeJsonLd } from "@/app/lib/json-ld";
 import Image from "next/image";
 import Link from "next/link";
 import { listPublicEvents, listPublicPartners, listPublicRoutes } from "@/app/lib/tramassso-content";
-import { latestPublicCars } from "@/app/lib/community-data";
+import { latestPublicCars, weeklyGarageSpotlight } from "@/app/lib/community-data";
 import CarCard from "@/components/garage/CarCard";
 import ContactForm from "@/components/contact/ContactForm";
 import AdBanner from "@/components/ads/AdBanner";
@@ -18,8 +18,8 @@ export const revalidate = 60;
 export const metadata = buildPremiumMetadata({ title: "Tramassso: comunidad del motor en Canarias", description: "Descubre concentraciones, clubes, eventos, rutas y proyectos de coches en Canarias. Únete a la comunidad del motor nacida en Gran Canaria.", path: "/", extra: { title: { absolute: "Tramassso | Comunidad del motor en Canarias" } } });
 
 export default async function HomePage() {
-  const [{ events }, { routes }, { partners }, cars, editorialArticles] = await Promise.all([
-    listPublicEvents(), listPublicRoutes(), listPublicPartners(), latestPublicCars(3), listPublishedEditorialArticles(),
+  const [{ events }, { routes }, { partners }, cars, editorialArticles, spotlight] = await Promise.all([
+    listPublicEvents(), listPublicRoutes(), listPublicPartners(), latestPublicCars(3), listPublishedEditorialArticles(), weeklyGarageSpotlight(),
   ]);
   const nextEvent = events[0] || null;
   const featuredRoute = routes.find((item) => item.coordinates && item.coordinates.length > 1) || routes[0] || null;
@@ -135,6 +135,7 @@ export default async function HomePage() {
             </div>
           </div>
         )}
+        {spotlight?<section aria-labelledby="weekly-spotlight" className="trm-surface mt-10 grid items-center gap-6 p-5 sm:p-8 lg:grid-cols-[1fr_1fr]"><div className="min-w-0"><p className="trm-kicker">Garage / Selección rotativa</p><h2 id="weekly-spotlight" className="trm-display mt-4 text-3xl uppercase">Proyecto de la semana.</h2><p className="mt-4 text-sm leading-7 text-zinc-400">Cada semana damos visibilidad a un proyecto con fotografía del Garage. Una selección rotativa, no un concurso ni una clasificación por popularidad.</p><Link className="trm-action-secondary mt-5" href="/garage/new">Comparte tu proyecto</Link></div><CarCard car={spotlight}/></section>:null}
         <SponsorSpotlight placement="home" />
         {isValidAdsenseSlot(garageSlot) ? <div className="mt-8"><AdBanner slot={garageSlot} label="Publicidad" /></div> : null}
       </section>
