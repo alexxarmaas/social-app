@@ -1,3 +1,5 @@
+import PushSettings from "@/components/pwa/PushSettings";
+import {pushConfig} from "@/app/lib/push-config";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -33,6 +35,7 @@ export default async function NotificationsPage() {
           {enabled ? <MarkNotificationsRead count={unread} /> : null}
         </div>
 
+        <PushSettings publicKey={pushConfig()?.publicKey??null}/>
         <div className="mt-8 space-y-3">
           {notifications.map((item) => (
             <article key={item.id} className={"rounded-2xl border p-5 sm:p-6 " +
