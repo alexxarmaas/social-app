@@ -6,7 +6,7 @@ import { buildPremiumMetadata } from "@/app/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildPremiumMetadata({
-  title: "Miembros de Tramassso",
+  title: "Aficionados y miembros de la comunidad del motor",
   description: "Conoce a las personas detrás de los proyectos de Tramassso. Explora sus garajes y descubre coches reales.",
   path: "/members",
 });

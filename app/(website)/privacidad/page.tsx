@@ -1,6 +1,7 @@
+import { buildPremiumMetadata } from "@/app/lib/seo";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacidad y cookies", description: "Informacion sobre privacidad, cuentas, garajes y anuncios de Tramassso." };
+export const metadata: Metadata = buildPremiumMetadata({ title: "Privacidad y cookies", description: "Información sobre privacidad, cuentas, garajes y anuncios de Tramassso.", path: "/privacidad" });
 
 export default function PrivacyPage() {
   return (

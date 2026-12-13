@@ -11,7 +11,7 @@ import { buildPremiumMetadata } from "@/app/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildPremiumMetadata({
-  title: "La comunidad Tramassso",
+  title: "Comunidad de aficionados al motor en Canarias",
   description: "Proyectos, preparaciones y conversaciones entre aficionados al motor. Sigue a otros conductores y comparte tu historia.",
   path: "/community",
 });

@@ -24,7 +24,8 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   if (!event) {
     return buildPremiumMetadata({
       title: "Evento Tramassso",
-      description: "Evento premium de coches en Gran Canaria.",
+      description: "Evento de motor no encontrado.",
+      extra: { robots: { index: false, follow: true } },
       path: `/events/${id}`,
       image: luxuryFallbackImage,
     });
@@ -89,11 +90,10 @@ export default async function EventDetailsPage({ params }: EventPageProps) {
       name: event.location,
       address: event.location,
     },
-    ...(event.external_registration_url ? {
+    ...(event.external_registration_url && new Date(event.date).getTime() >= Date.now() ? {
       offers: {
         "@type": "Offer",
         url: event.external_registration_url,
-        availability: "https://schema.org/InStock",
       },
     } : {}),
     ...(event.organizer_name ? {
