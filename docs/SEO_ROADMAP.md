@@ -24,3 +24,9 @@ La migración editorial es idempotente para permitir aplicar el mismo DDL aditiv
 ## SEO geográfico y dependencias
 - Landings por isla basadas en los eventos reales del catálogo; URLs estables bajo /events/islas/. Solo se indexan y se incluyen en sitemap cuando hay al menos dos eventos y la consulta ha sido correcta. No se inventan fechas ni se clasifica por provincia ambigua. El futuro modelo de datos debería permitir seleccionar la isla explícitamente desde el gestor de eventos.
 - Auditoría npm de dependencias de ejecución, separada del lint y build; no se ejecuta npm audit fix --force. Revisar el resultado y corregir por paquete en una rama aislada.
+
+## Garage 2.0 y carnet comunitario (primera fase)
+- Paginación de 24 proyectos, recuento real, orden por fecha/año/potencia, filtros normalizados, noindex para resultados de búsqueda. URLs públicas originales intactas.
+- Fichas con datos estructurados Car y BreadcrumbList, metadatos individualizados, proyectos relacionados y datos técnicos en tarjetas.
+- Carnet comunitario en /garage/mine: QR local del perfil público, sin datos personales privados ni autoridad de acceso. Mantiene carnets de clubes existentes.
+- No introduce migraciones. Pendiente historial de modificaciones estructurado y pruebas autenticadas en staging.

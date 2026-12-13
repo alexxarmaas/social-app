@@ -1,3 +1,4 @@
+import CommunityMemberCard from "@/components/garage/CommunityMemberCard";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
@@ -45,6 +46,7 @@ export default async function MyGaragePage() {
           <Link href="/my-events" className="rounded-xl border border-white/20 px-5 py-3 text-xs font-bold uppercase tracking-widest text-white">Mis inscripciones</Link>
           <Link href="/account" className="rounded-xl border border-orange-500/50 px-5 py-3 text-xs font-bold uppercase tracking-widest text-orange-400">Editar mi perfil</Link>
         </div>
+        <CommunityMemberCard username={session.user.username}/>
         {cars.length ?
           <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">{cars.map((car) => <CarCard key={car.id} car={car} />)}</div> :
           <p className="mt-12 rounded-3xl border border-white/10 bg-white/5 p-10 text-zinc-400">Aun no tienes coches. Empieza publicando tu primer proyecto.</p>}

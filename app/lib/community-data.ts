@@ -1,3 +1,5 @@
+import type { Prisma } from "@prisma/client";
+import { GARAGE_PAGE_SIZE, type GarageFilters } from "./garage-discovery";
 import { prisma } from "@/app/lib/prisma";
 
 const carSelection = {
@@ -70,4 +72,19 @@ export async function publicCarPhotos(carId: string) {
     console.error("Garage gallery unavailable", error);
     return [];
   }
+}
+
+export async function paginatedPublicCars(filters:GarageFilters) {
+  const where:Prisma.CarWhereInput={...(filters.q?{OR:[{make:{contains:filters.q,mode:"insensitive"}},{model:{contains:filters.q,mode:"insensitive"}}]}:{}),...(filters.make?{make:{contains:filters.make,mode:"insensitive"}}:{}),...(filters.minYear||filters.maxYear?{year:{...(filters.minYear?{gte:filters.minYear}:{}),...(filters.maxYear?{lte:filters.maxYear}:{})}}:{})};
+  const orderBy:Prisma.CarOrderByWithRelationInput[]=filters.sort==="oldest"?[{year:"asc"},{createdAt:"desc"},{id:"asc"}]:filters.sort==="power"?[{horsepower:{sort:"desc",nulls:"last"}},{createdAt:"desc"},{id:"asc"}]:[{createdAt:"desc"},{id:"asc"}];
+  try {
+    const total=await prisma.car.count({where});
+    const pages=Math.max(1,Math.ceil(total/GARAGE_PAGE_SIZE));
+    const page=Math.min(filters.page,pages);
+    const cars=await prisma.car.findMany({where,orderBy,skip:(page-1)*GARAGE_PAGE_SIZE,take:GARAGE_PAGE_SIZE,select:carSelection});
+    return {cars,total,page,pages,error:false};
+  }catch(error){console.error("Garage pagination unavailable",error);return {cars:[],total:0,page:1,pages:1,error:true};}
+}
+export async function relatedPublicCars(id:string,make:string) {
+  try{return await prisma.car.findMany({where:{id:{not:id},make:{equals:make,mode:"insensitive"}},orderBy:[{createdAt:"desc"},{id:"asc"}],take:3,select:carSelection});}catch{return [];}
 }
