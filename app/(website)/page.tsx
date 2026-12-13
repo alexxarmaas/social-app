@@ -1,4 +1,4 @@
-import { editorialArticles } from "@/app/lib/editorial";
+import { listPublishedEditorialArticles } from "@/app/lib/editorial-store";
 import { buildPremiumMetadata, metadataBase } from "@/app/lib/seo";
 import { serializeJsonLd } from "@/app/lib/json-ld";
 import Image from "next/image";
@@ -18,8 +18,8 @@ export const revalidate = 60;
 export const metadata = buildPremiumMetadata({ title: "Tramassso: comunidad del motor en Canarias", description: "Descubre concentraciones, clubes, eventos, rutas y proyectos de coches en Canarias. Únete a la comunidad del motor nacida en Gran Canaria.", path: "/", extra: { title: { absolute: "Tramassso | Comunidad del motor en Canarias" } } });
 
 export default async function HomePage() {
-  const [{ events }, { routes }, { partners }, cars] = await Promise.all([
-    listPublicEvents(), listPublicRoutes(), listPublicPartners(), latestPublicCars(3),
+  const [{ events }, { routes }, { partners }, cars, editorialArticles] = await Promise.all([
+    listPublicEvents(), listPublicRoutes(), listPublicPartners(), latestPublicCars(3), listPublishedEditorialArticles(),
   ]);
   const nextEvent = events[0] || null;
   const featuredRoute = routes.find((item) => item.coordinates && item.coordinates.length > 1) || routes[0] || null;
