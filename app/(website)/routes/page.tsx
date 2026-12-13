@@ -8,8 +8,8 @@ import RoutesExplorer from "@/components/routes/RoutesExplorer";
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPremiumMetadata({
-  title: "Rutas Tramassso",
-  description: "Rutas de motor por Gran Canaria con estetica Tramassso.",
+  title: "Rutas en coche por Gran Canaria y Canarias",
+  description: "Descubre rutas de conducción responsable, mapas y recorridos GPX publicados por la comunidad del motor de Tramassso.",
   path: "/routes",
   image: null,
 });

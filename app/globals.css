@@ -282,3 +282,23 @@ a {
   .trm-discovery-card,.trm-action,.trm-action-secondary { transition: none; }
   .trm-discovery-card:hover,.trm-action:hover { transform: none; }
 }
+
+
+/* Aeroblade for public headings; readable sans for cards, forms and copy. */
+.trm-public-content h1,
+.trm-public-content h2.font-sans:not(.trm-card-title),
+.trm-display {
+  font-family: var(--font-aeroblade), Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-wrap: balance;
+}
+.trm-public-content h1 { font-size: clamp(1.75rem, 4.2vw, 3.8rem); }
+.trm-public-content h2.font-sans:not(.trm-card-title) { font-size: clamp(1.35rem, 2.8vw, 2.35rem); }
+@media (max-width: 640px) {
+  .trm-public-content h1 { font-size: clamp(1.55rem, 6vw, 2.15rem); }
+  .trm-public-content h2.font-sans:not(.trm-card-title) { font-size: clamp(1.15rem, 4.5vw, 1.55rem); }
+}

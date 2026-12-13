@@ -1,3 +1,6 @@
+import { editorialArticles } from "@/app/lib/editorial";
+import { buildPremiumMetadata, metadataBase } from "@/app/lib/seo";
+import { serializeJsonLd } from "@/app/lib/json-ld";
 import Image from "next/image";
 import Link from "next/link";
 import { listPublicEvents, listPublicPartners, listPublicRoutes } from "@/app/lib/tramassso-content";
@@ -12,6 +15,7 @@ import { isValidAdsenseSlot } from "@/app/lib/adsense";
 import { communityRegistrationReady } from "@/app/lib/community-security";
 
 export const revalidate = 60;
+export const metadata = buildPremiumMetadata({ title: "Tramassso: comunidad del motor en Canarias", description: "Descubre concentraciones, clubes, eventos, rutas y proyectos de coches en Canarias. Únete a la comunidad del motor nacida en Gran Canaria.", path: "/", extra: { title: { absolute: "Tramassso | Comunidad del motor en Canarias" } } });
 
 export default async function HomePage() {
   const [{ events }, { routes }, { partners }, cars] = await Promise.all([
@@ -25,6 +29,7 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#08090a] text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": metadataBase.toString() + "#organization", name: "Tramassso", url: metadataBase.toString(), sameAs: ["https://www.instagram.com/tramassso_/"] }, { "@type": "WebSite", "@id": metadataBase.toString() + "#website", name: "Tramassso", url: metadataBase.toString(), inLanguage: "es", publisher: { "@id": metadataBase.toString() + "#organization" } }] }) }} />
       <section className="relative isolate overflow-hidden border-b border-white/10">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_32%,rgba(255,106,0,0.11),transparent_48%),linear-gradient(180deg,#0c0c0e,#08090a)]" />
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-14 sm:px-5 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-8 lg:py-24">
@@ -34,7 +39,7 @@ export default async function HomePage() {
               Tu coche.<br /><span className="text-orange-500">Tu historia.</span><br />Tu gente.
             </h1>
             <p className="mt-7 max-w-lg text-base leading-8 text-zinc-400 sm:text-lg">
-              El punto de encuentro para quienes viven el motor. Comparte tu proyecto, descubre coches reales, encuentra rutas y participa en quedadas.
+              La comunidad del motor nacida en Gran Canaria. Comparte tu proyecto, descubre coches reales, encuentra rutas y participa en concentraciones y quedadas en Canarias.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href={registrationOpen ? "/register" : "/empezar"} className="trm-action">
@@ -229,6 +234,14 @@ export default async function HomePage() {
             </Link>
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="revista-heading" className="mx-auto max-w-7xl px-4 py-16 sm:px-5 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div className="min-w-0"><p className="trm-kicker">Cultura / Guías / Comunidad</p><h2 id="revista-heading" className="mt-3 font-sans text-4xl font-black uppercase">Revista del motor.</h2><p className="mt-4 max-w-xl leading-7 text-zinc-400">Ideas para disfrutar del motor en Canarias, descubrir encuentros y cuidar tu proyecto.</p></div>
+          <Link href="/revista" className="trm-action-secondary">Ver todas las guías</Link>
+        </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">{editorialArticles.slice(0,3).map(article => <Link key={article.slug} href={"/revista/"+article.slug} className="trm-surface flex min-w-0 flex-col gap-3 p-6 transition hover:border-orange-500/60"><span className="trm-kicker">{article.category}</span><h3 className="trm-card-title text-xl leading-snug">{article.title}</h3><p className="text-sm leading-6 text-zinc-400">{article.description}</p><span className="mt-auto text-sm font-bold text-orange-400">Leer guía →</span></Link>)}</div>
       </section>
 
       <section id="contact" className="mx-auto grid max-w-7xl gap-9 px-4 py-16 sm:px-5 lg:grid-cols-[0.85fr_1.15fr] lg:px-8 lg:py-20">

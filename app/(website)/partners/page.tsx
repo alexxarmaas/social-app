@@ -9,8 +9,8 @@ import { buildPremiumMetadata } from "@/app/lib/seo";
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPremiumMetadata({
-  title: "Colaboradores Tramassso",
-  description: "Marcas y negocios colaboradores de Tramassso.",
+  title: "Colaboradores y negocios del motor en Canarias",
+  description: "Descubre los negocios y marcas colaboradores de Tramassso: servicios, productos y profesionales relacionados con el motor.",
   path: "/partners",
   image: null,
 });

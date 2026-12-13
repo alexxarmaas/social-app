@@ -1,3 +1,4 @@
+import { buildPremiumMetadata } from "@/app/lib/seo";
 import ProtectedLink from "@/components/ProtectedLink";
 import { MdFlag, MdLightbulb } from "react-icons/md";
 
@@ -54,3 +55,5 @@ export default function AboutPage() {
         </div>
     );
 }
+
+export const metadata = buildPremiumMetadata({ title: "Sobre Tramassso: cultura del motor en Canarias", description: "Conoce la comunidad del motor nacida en Gran Canaria, sus objetivos, proyectos y encuentros.", path: "/about" });

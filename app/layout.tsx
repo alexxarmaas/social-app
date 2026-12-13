@@ -18,13 +18,9 @@ export const metadata: Metadata = {
   title: "Tramassso | Eventos y rutas de motor en Gran Canaria",
   description: "Eventos deportivos, rutas de conduccion y experiencias premium para la comunidad del motor en Gran Canaria.",
   metadataBase,
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     title: "Tramassso | Eventos y rutas de motor en Gran Canaria",
     description: "Eventos deportivos, rutas de conduccion y experiencias premium para la comunidad del motor en Gran Canaria.",
-    url: "/",
     siteName: "Tramassso",
     images: [luxuryFallbackImage],
   },

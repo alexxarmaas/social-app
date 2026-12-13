@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadataBase = new URL("https://tramassso.com");
+export const metadataBase = new URL("https://www.tramassso.com");
 
 export const luxuryFallbackPath = "/og/tramassso-brand.svg";
 export const luxuryFallbackImage = new URL("/og/tramassso-brand.svg", metadataBase).toString();
@@ -28,6 +28,7 @@ export function buildPremiumMetadata(options: {
       description: options.description,
       url: canonical,
       siteName: "Tramassso",
+      locale: "es_ES",
       type: options.type ?? "website",
       images: [
         {

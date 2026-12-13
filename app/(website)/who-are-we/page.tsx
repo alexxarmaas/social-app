@@ -1,3 +1,4 @@
+import { buildPremiumMetadata } from "@/app/lib/seo";
 import ProtectedLink from "@/components/ProtectedLink";
 import { MdPerson } from "react-icons/md";
 
@@ -67,3 +68,5 @@ export default function WhoAreWePage() {
         </div>
     );
 }
+
+export const metadata = buildPremiumMetadata({ title: "Quiénes somos", description: "Descubre el equipo, la historia y la identidad de Tramassso.", path: "/who-are-we" });

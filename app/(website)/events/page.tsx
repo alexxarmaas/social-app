@@ -11,8 +11,8 @@ import { buildPremiumMetadata } from "@/app/lib/seo";
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPremiumMetadata({
-  title: "Eventos Tramassso",
-  description: "Eventos de motor en Gran Canaria con estetica Tramassso.",
+  title: "Eventos y concentraciones de coches en Canarias",
+  description: "Consulta las próximas quedadas, concentraciones y eventos del motor de Tramassso en Canarias. Explora el calendario y el archivo de encuentros.",
   path: "/events",
   image: null,
 });

@@ -7,7 +7,7 @@ import { buildPremiumMetadata } from "@/app/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildPremiumMetadata({
-  title: "Clubes de motor",
+  title: "Clubes de coches y del motor en Canarias",
   description: "Encuentra clubes de coches, solicita unirte a tu grupo y crea tu propia comunidad gratuita en Tramassso.",
   path: "/clubs",
 });
