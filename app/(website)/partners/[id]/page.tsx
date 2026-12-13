@@ -28,8 +28,8 @@ export async function generateMetadata({ params }: PartnerPageProps): Promise<Me
   }
 
   return buildPremiumMetadata({
-    title: partner.name,
-    description: `${partner.category} en el directorio de colaboradores Tramassso.`,
+    title: partner.name + " — " + partner.category,
+    description: (partner.description?.trim() || `${partner.category} en el directorio de colaboradores Tramassso.`).slice(0,160),
     path: `/partners/${partner.id}`,
     image: partner.logo_url,
     type: "article",
@@ -95,7 +95,7 @@ export default async function PartnerDetailsPage({ params }: PartnerPageProps) {
           <section className="mt-2 rounded-[1.5rem] border border-zinc-800 bg-black/25 p-4 sm:rounded-[2rem] sm:p-6 lg:p-8" aria-labelledby="partner-services-title">
             <div className="max-w-2xl">
               <p className="racing-eyebrow text-[9px] uppercase tracking-[0.4em] text-red-300 sm:text-[10px] sm:tracking-[0.45em]">Servicios</p>
-              <h2 id="partner-services-title" className="mt-3 text-balance text-xl font-black uppercase tracking-[0.05em] text-white sm:text-2xl lg:text-3xl">
+              <h2 id="partner-services-title" className="trm-display mt-3 text-balance text-xl font-black uppercase tracking-[0.05em] text-white sm:text-2xl lg:text-3xl">
                 Qué ofrece {partner.name}
               </h2>
             </div>
@@ -118,7 +118,7 @@ export default async function PartnerDetailsPage({ params }: PartnerPageProps) {
 
         <div className="grid gap-3 sm:flex sm:flex-wrap">
           <Link href="/partners" className="inline-flex justify-center rounded-full border border-zinc-800 px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] text-zinc-300 transition hover:border-red-500/60 hover:text-white">
-            Volver
+            Volver al directorio
           </Link>
           {partner.website_url ? (
             <TrackSponsorClick sponsorName={partner.name} websiteUrl={partner.website_url} className="racing-button inline-flex justify-center rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] transition">

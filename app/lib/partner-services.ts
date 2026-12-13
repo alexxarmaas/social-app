@@ -119,3 +119,17 @@ export async function replacePartnerServices(partnerId: string, input: unknown) 
       .sort((left, right) => left.sort_order - right.sort_order),
   };
 }
+
+/** Batch the public service catalogue without issuing one request per collaborator. */
+export async function listDirectoryServices(partnerIds:string[]):Promise<{services:Record<string,PartnerServiceRecord[]>;error?:string}> {
+  const ids=[...new Set(partnerIds.filter(id=>partnerIdSchema.safeParse(id).success))];
+  const services:Record<string,PartnerServiceRecord[]>={};
+  if(!ids.length)return {services};
+  const client=createSupabasePublicClient();
+  for(let offset=0;offset<ids.length;offset+=50){
+    const {data,error}=await client.from("partner_services").select(partnerServiceColumns).in("partner_id",ids.slice(offset,offset+50)).order("sort_order",{ascending:true}).limit(600);
+    if(error)return {services,error:formatPartnerServicesError(error)};
+    for(const row of data??[]){const service=mapPartnerServiceRow(row as PartnerServiceRow);(services[service.partner_id]??=[]).push(service);}
+  }
+  return {services};
+}
