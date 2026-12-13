@@ -1,16 +1,6 @@
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
-import { authOptions } from "@/app/lib/auth";
-import { getBonoaBaseUrl } from "@/app/lib/bonoa-sso";
+import {redirect} from "next/navigation";
+import {BONOA_PUBLIC_URL} from "@/app/lib/bonoa-link";
 
-export const dynamic = "force-dynamic";
-
-export default async function BonoaEntryPage() {
-  const session = await getServerSession(authOptions);
-
-  if (session?.user?.id) {
-    redirect("/api/bonoa/sso/start");
-  }
-
-  redirect(getBonoaBaseUrl().toString());
-}
+// Public navigation only. Do not start the legacy SSO flow until Bonoa
+// implements and validates its receiving callback.
+export default function BonoaEntryPage(){redirect(BONOA_PUBLIC_URL);}

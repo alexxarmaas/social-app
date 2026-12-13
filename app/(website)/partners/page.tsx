@@ -1,3 +1,4 @@
+import BonoaLink from "@/components/partners/BonoaLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TramasssoIcon from "@/components/ui/TramasssoIcon";
@@ -92,6 +93,7 @@ export default async function PartnersPage({searchParams}:Props) {
           </div>
         )}
         {pages>1&&!error?<nav aria-label="Páginas del directorio" className="mt-8 flex items-center justify-between gap-3"><span className="text-sm text-zinc-400">Página {page} de {pages}</span><div className="flex gap-2">{page>1?<Link rel="prev" className="trm-action-secondary" href={directoryUrl(filters,page-1)}>Anterior</Link>:null}{page<pages?<Link rel="next" className="trm-action-secondary" href={directoryUrl(filters,page+1)}>Siguiente</Link>:null}</div></nav>:null}
+        <BonoaLink />
         <div className="trm-surface mt-10 flex flex-wrap items-center justify-between gap-5 p-7">
           <div>
             <p className="trm-kicker">¿Tienes un negocio del motor?</p>
