@@ -1,0 +1,23 @@
+"use client";
+import {useState,type FormEvent} from "react";
+import {useRouter} from "next/navigation";
+import type {AdminBenefit} from "@/app/lib/member-benefits-store";
+type Partner={id:string;name:string};
+type Form={partnerId:string;title:string;description:string;terms:string;code:string;startsAt:string;endsAt:string;active:boolean};
+const blank=():Form=>({partnerId:"",title:"",description:"",terms:"",code:"",startsAt:"",endsAt:"",active:false});
+const style="mt-2 w-full min-w-0 rounded-xl border border-white/15 bg-zinc-950 px-3 py-3 text-sm text-white";
+export default function BenefitManager({items,partners}:{items:AdminBenefit[];partners:Partner[]}){
+ const router=useRouter();const [form,setForm]=useState<Form>(blank);const [id,setId]=useState<string|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ const update=<K extends keyof Form,>(key:K,value:Form[K])=>setForm(old=>({...old,[key]:value}));
+ async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setMessage("");try{const benefit={...form,code:form.code||null};const r=await fetch("/api/admin/benefits",{method:id?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(id?{id,benefit}:benefit)});const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo guardar.");setId(d.id);setMessage("Beneficio guardado.");router.refresh();}catch(e){setMessage(e instanceof Error?e.message:"Error de guardado.");}finally{setBusy(false);}}
+ return <div className="grid gap-5 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)]"><aside className="trm-surface self-start p-5"><button type="button" className="trm-action w-full" onClick={()=>{setId(null);setForm(blank());setMessage("");}}>Nuevo beneficio</button><div className="mt-4 space-y-2">{items.map(b=><button type="button" key={b.id} className="block w-full rounded-xl border border-white/10 p-3 text-left" onClick={()=>{setId(b.id);setForm({partnerId:b.partnerId,title:b.title,description:b.description,terms:b.terms,code:b.code??"",startsAt:b.startsAt,endsAt:b.endsAt,active:b.active});setMessage("");}}><span className="block break-words font-bold">{b.title}</span><span className="mt-1 block text-xs text-zinc-400">{b.active?"Habilitado":"Borrador / desactivado"} · {partners.find(p=>p.id===b.partnerId)?.name??"Colaborador no disponible"}</span></button>)}</div></aside>
+ <form onSubmit={save} className="trm-surface min-w-0 space-y-4 p-5 sm:p-7"><h2 className="text-xl font-bold">{id?"Editar beneficio":"Nuevo beneficio"}</h2><label className="block text-sm">Colaborador<select required value={form.partnerId} onChange={e=>update("partnerId",e.target.value)} className={style}><option value="">Selecciona un colaborador</option>{partners.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}{form.partnerId&&!partners.some(p=>p.id===form.partnerId)?<option value={form.partnerId}>Colaborador no disponible</option>:null}</select></label>
+ <label className="block text-sm">Título<input required minLength={3} maxLength={100} className={style} value={form.title} onChange={e=>update("title",e.target.value)}/></label>
+ <label className="block text-sm">Descripción<textarea required minLength={10} maxLength={500} className={style} rows={3} value={form.description} onChange={e=>update("description",e.target.value)}/></label>
+ <label className="block text-sm">Condiciones<textarea required minLength={10} maxLength={1500} className={style} rows={5} value={form.terms} onChange={e=>update("terms",e.target.value)}/></label>
+ <label className="block text-sm">Código opcional (visible solo para usuarios autenticados)<input maxLength={80} className={style} value={form.code} onChange={e=>update("code",e.target.value)}/></label>
+ <label className="block text-sm">Inicio (ISO 8601 con zona horaria)<input required className={style} placeholder="2027-01-01T10:00:00+00:00" value={form.startsAt} onChange={e=>update("startsAt",e.target.value)}/></label>
+ <label className="block text-sm">Fin (ISO 8601 con zona horaria)<input required className={style} placeholder="2027-02-01T00:00:00+00:00" value={form.endsAt} onChange={e=>update("endsAt",e.target.value)}/></label>
+ <label className="flex items-start gap-3 rounded-xl border border-white/10 p-4 text-sm"><input type="checkbox" className="mt-1 accent-orange-500" checked={form.active} onChange={e=>update("active",e.target.checked)}/><span>Habilitar publicación durante la vigencia. Confirma previamente las condiciones con el colaborador.</span></label>
+ <button type="submit" className="trm-action" disabled={busy}>{busy?"Guardando…":"Guardar beneficio"}</button>{message?<p role="status" className="text-sm text-orange-300">{message}</p>:null}</form></div>;
+}

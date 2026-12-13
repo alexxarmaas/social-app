@@ -1,0 +1,12 @@
+import Link from "next/link";
+import type {Metadata} from "next";
+import {cache} from "react";
+import {listLiveBenefits} from "@/app/lib/member-benefits-store";
+import {buildPremiumMetadata} from "@/app/lib/seo";
+import BenefitCode from "@/components/benefits/BenefitCode";
+export const dynamic="force-dynamic";
+const read=cache(()=>listLiveBenefits());
+export async function generateMetadata():Promise<Metadata>{const benefits=await read();return buildPremiumMetadata({title:"Beneficios para miembros de Tramassso",description:"Descubre ventajas vigentes de los colaboradores del motor de Tramassso y consulta sus condiciones.",path:"/beneficios",extra:benefits.length?{}:{robots:{index:false,follow:true}}});}
+export default async function BenefitsPage(){const benefits=await read();return <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16"><p className="trm-kicker">Tramassso / Comunidad</p><h1 className="mt-4 uppercase">Ventajas de socio.</h1><p className="mt-5 max-w-2xl leading-7 text-zinc-300">Ofertas publicadas por Tramassso con sus colaboradores. Consulta siempre las condiciones y la vigencia antes de comprar.</p>
+ {benefits.length?<div className="mt-9 grid gap-5 md:grid-cols-2">{benefits.map(b=><article key={b.id} className="trm-surface min-w-0 p-6"><Link href={"/partners/"+b.partnerId} className="trm-kicker hover:underline">{b.partnerName}</Link><h2 className="trm-card-title mt-3 text-2xl">{b.title}</h2><p className="mt-4 whitespace-pre-wrap break-words leading-7 text-zinc-300">{b.description}</p><p className="mt-4 text-xs text-orange-300">Hasta <time dateTime={b.endsAt.toISOString()}>{new Intl.DateTimeFormat("es-ES",{dateStyle:"medium",timeStyle:"short",timeZone:"Atlantic/Canary"}).format(b.endsAt)}</time> (hora canaria)</p><details className="mt-4 text-sm text-zinc-400"><summary className="cursor-pointer font-bold text-zinc-200">Condiciones</summary><p className="mt-3 whitespace-pre-wrap break-words leading-6">{b.terms}</p></details><BenefitCode id={b.id}/></article>)}</div>:<section className="trm-surface mt-8 p-8"><h2 className="trm-display text-xl uppercase">Aún no hay ventajas publicadas.</h2><p className="mt-3 text-sm text-zinc-400">Las ofertas aparecerán cuando los colaboradores confirmen las condiciones.</p></section>}
+ <div className="mt-8 flex flex-wrap gap-3"><Link className="trm-action-secondary" href="/partners">Directorio profesional</Link><Link className="trm-action-secondary" href="/anunciarse">Colaborar con Tramassso</Link></div></main>;}

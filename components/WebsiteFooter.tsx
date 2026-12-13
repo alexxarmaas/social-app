@@ -46,6 +46,7 @@ export default async function WebsiteFooter() {
               <Link href="/mi-tramassso" className="hover:text-white">Mi espacio</Link>
               <Link href="/instalar" className="font-semibold text-orange-400 hover:text-orange-300">Instalar Tramassso</Link>
               <Link href="/partners" className="hover:text-white">Directorio profesional</Link>
+              <Link href="/beneficios" className="hover:text-white">Ventajas de socios</Link>
               <Link href="/anunciarse" className="hover:text-white">Patrocinios</Link>
               <Link href="/about" className="hover:text-white">Quiénes somos</Link>
               <Link href="/privacidad" className="hover:text-white">Privacidad y cookies</Link>

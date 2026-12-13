@@ -4,6 +4,7 @@ import TrackSponsorClick from "@/components/TrackSponsorClick";
 import PartnerLogo from "@/components/partners/PartnerLogo";
 import { notFound } from "next/navigation";
 import { getPublicPartner } from "@/app/lib/tramassso-content";
+import {listLiveBenefits} from "@/app/lib/member-benefits-store";
 import { listPublicPartnerServices } from "@/app/lib/partner-services";
 import { serializeJsonLd } from "@/app/lib/json-ld";
 import { buildPremiumMetadata, luxuryFallbackImage, metadataBase } from "@/app/lib/seo";
@@ -38,9 +39,10 @@ export async function generateMetadata({ params }: PartnerPageProps): Promise<Me
 
 export default async function PartnerDetailsPage({ params }: PartnerPageProps) {
   const { id } = await params;
-  const [{ partner }, { services }] = await Promise.all([
+  const [{ partner }, { services }, benefits] = await Promise.all([
     getPublicPartner(id),
     listPublicPartnerServices(id),
+    listLiveBenefits(id),
   ]);
 
   if (!partner) {
@@ -116,6 +118,7 @@ export default async function PartnerDetailsPage({ params }: PartnerPageProps) {
           </section>
         ) : null}
 
+        {benefits.length?<section className="trm-surface p-5 sm:p-7"><h2 className="trm-display text-xl uppercase">Ventajas de socio</h2><p className="mt-3 text-sm text-zinc-300">{benefits.length} {benefits.length===1?"ventaja vigente":"ventajas vigentes"} de este colaborador.</p><Link className="trm-action-secondary mt-4" href="/beneficios">Consultar ventajas y condiciones</Link></section>:null}
         <div className="grid gap-3 sm:flex sm:flex-wrap">
           <Link href="/partners" className="inline-flex justify-center rounded-full border border-zinc-800 px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] text-zinc-300 transition hover:border-red-500/60 hover:text-white">
             Volver al directorio

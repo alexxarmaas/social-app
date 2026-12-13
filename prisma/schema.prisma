@@ -497,3 +497,22 @@ model CarProjectEntry {
 
   @@index([carId, isPublic, occurredOn])
 }
+
+
+// Commercial offers are managed by Tramassso; coupon codes are server-only.
+model MemberBenefit {
+  id String @id @default(uuid())
+  partnerId String
+  title String
+  description String
+  terms String
+  code String?
+  startsAt DateTime
+  endsAt DateTime
+  active Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, startsAt, endsAt])
+  @@index([partnerId])
+}

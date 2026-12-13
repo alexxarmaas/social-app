@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import {listLiveBenefits} from "@/app/lib/member-benefits-store";
 import { listPublishedEditorialArticles } from "@/app/lib/editorial-store";
 import { islands, eventIslandCounts } from "@/app/lib/event-islands";
 import { metadataBase } from "@/app/lib/seo";
@@ -19,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : path === "/garage" ? 0.9 : 0.7,
   }));
   for (const article of editorialArticles) entries.push({ url: new URL("/revista/" + article.slug, metadataBase).toString(), ...(article.updatedAt ? { lastModified: new Date(article.updatedAt) } : {}) });
+  if ((await listLiveBenefits()).length) entries.push({url:new URL("/beneficios",metadataBase).toString()});
   const [content, community] = await Promise.allSettled([
     Promise.all([listPublicEvents(), listPastEvents(48), listPublicRoutes(), listPublicPartners()]),
     Promise.all([
