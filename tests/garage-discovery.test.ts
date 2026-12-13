@@ -1,0 +1,4 @@
+import {test} from "node:test";import assert from "node:assert/strict";import {parseGarageFilters,garageUrl,memberProfilePath} from "../app/lib/garage-discovery";
+test("normalizes filters and sorts year ranges",()=>{const f=parseGarageFilters({q:" Honda ",from:"2020",to:"1990",page:"-2",sort:"power"});assert.deepEqual(f,{q:"Honda",make:"",minYear:1990,maxYear:2020,sort:"power",page:1});assert.equal(garageUrl(f,2),"/garage?q=Honda&from=1990&to=2020&sort=power&page=2");});
+test("rejects invalid and repeated filters",()=>{const f=parseGarageFilters({q:["a","b"],page:"Infinity",sort:"bad",from:"abc"});assert.equal(garageUrl(f),"/garage");assert.equal(parseGarageFilters({page:"999999"}).page,1000);});
+test("member QR path encodes username without private data",()=>{assert.equal(memberProfilePath("motor_trece"),"/members/motor_trece");assert.equal(memberProfilePath("a/b"),"/members/a%2Fb");});

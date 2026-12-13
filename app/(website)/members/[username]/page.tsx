@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const member = await findMember(username);
   return member ? buildPremiumMetadata({
     title: "@" + member.username + " | Garaje Tramassso",
-    description: "Descubre los coches de @" + member.username + " en la comunidad Tramassso.",
+    description: ("Descubre los "+member.cars.length+" proyectos de @"+member.username+" en la comunidad Tramassso. "+member.cars.slice(0,3).map(car=>car.make+" "+car.model).join(", ")).slice(0,160),
     path: "/members/" + encodeURIComponent(member.username),
   }) : { title: "Perfil no encontrado" };
 }
@@ -73,7 +73,7 @@ export default async function MemberPage({ params }: Props) {
           {member.location ? <p className="mt-4 text-xs font-medium uppercase tracking-wide text-zinc-400">📍 {member.location}</p> : null}
           <p className="mt-6 text-xs uppercase tracking-widest text-orange-500">{member.cars.length} coches en su garage</p>
         </div>
-        <h2 className="mt-12 text-2xl font-black uppercase tracking-wider">Sus proyectos</h2>
+        <h2 className="trm-display mt-12 text-2xl font-black uppercase tracking-wider">Sus proyectos</h2>
         {member.cars.length ? <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">{member.cars.map((car) => <CarCard key={car.id} car={car} />)}</div> :
           <p className="mt-6 rounded-2xl border border-white/10 p-8 text-sm text-zinc-500">Aun no hay vehiculos publicados en este perfil.</p>}
         <div className="mt-8 flex flex-wrap gap-6 text-sm"><Link href="/garage" className="font-semibold text-orange-500 underline">Explorar mas proyectos →</Link><Link href="/community" className="font-semibold text-orange-500 underline">Ver la comunidad →</Link></div>

@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { authOptions } from "@/app/lib/auth";
 import { safeCarImage } from "@/app/lib/community";
-import { publicCar, publicCarPhotos } from "@/app/lib/community-data";
+import CarCard from "@/components/garage/CarCard";
+import { serializeJsonLd } from "@/app/lib/json-ld";
+import { publicCar, publicCarPhotos, relatedPublicCars } from "@/app/lib/community-data";
 import { buildPremiumMetadata, metadataBase } from "@/app/lib/seo";
 import { CarShareButton } from "@/components/garage/CarShareButton";
 
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!car) return { title: "Coche no encontrado" };
   return buildPremiumMetadata({
     title: car.make + " " + car.model + " (" + car.year + ")",
-    description: "Descubre este proyecto de @" + car.owner.username + " en el Garage de Tramassso.",
+    description: [car.make+" "+car.model+" de "+car.year,car.horsepower?car.horsepower+" CV":"",car.description?.slice(0,100)||"Proyecto de @"+car.owner.username+" en Tramassso"].filter(Boolean).join(" · ").slice(0,160),
     path: "/garage/" + car.id,
     image: new URL("/garage/" + car.id + "/opengraph-image", metadataBase).toString(),
     type: "article",
@@ -31,8 +33,13 @@ export default async function CarDetailsPage({ params }: Props) {
   if (!car) notFound();
   const image = safeCarImage(car.imageUrl);
   const mine = session?.user?.id === car.ownerId;
+  const related=await relatedPublicCars(car.id,car.make);
+  const title=car.make+" "+car.model;
+  const url=new URL("/garage/"+car.id,metadataBase).toString();
+  const schema={"@context":"https://schema.org","@graph":[{"@type":"Car",name:title,url,brand:{"@type":"Brand",name:car.make},model:car.model,vehicleModelDate:String(car.year),...(image?{image}:{}),...(car.color?{color:car.color}:{}),...(car.description?{description:car.description}:{})},{"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Inicio",item:metadataBase.toString()},{"@type":"ListItem",position:2,name:"Garage",item:new URL("/garage",metadataBase).toString()},{"@type":"ListItem",position:3,name:title,item:url}]}]};
   return (
     <main className="min-h-screen bg-zinc-950 px-4 py-12 text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(schema)}} />
       <article className="mx-auto max-w-6xl">
         <Link href="/garage" className="text-xs font-semibold uppercase tracking-widest text-zinc-500 hover:text-orange-500">← Volver al garage</Link>
         <div className="mt-7 grid overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/40 lg:grid-cols-[1.2fr_0.8fr]">
@@ -58,7 +65,7 @@ export default async function CarDetailsPage({ params }: Props) {
           </div>
         </div>
         {photos.length ? <section className="mt-12">
-          <h2 className="mb-6 text-2xl font-black uppercase tracking-wider text-orange-400">Galeria de detalles</h2>
+          <h2 className="trm-display mb-6 text-2xl font-black uppercase tracking-wider text-orange-400">Galeria de detalles</h2>
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
             {photos.map((photo) => {
               const src = safeCarImage(photo.url);
@@ -70,9 +77,11 @@ export default async function CarDetailsPage({ params }: Props) {
           </div>
         </section> : null}
         {car.description || car.modifications ? <div className="mt-9 grid gap-5 md:grid-cols-2">
-          {car.description ? <section className="rounded-3xl border border-white/10 p-6 sm:p-8"><h2 className="text-xl font-black uppercase">La historia</h2><p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-zinc-400">{car.description}</p></section> : null}
-          {car.modifications ? <section className="rounded-3xl border border-white/10 p-6 sm:p-8"><h2 className="text-xl font-black uppercase">Modificaciones</h2><p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-zinc-400">{car.modifications}</p></section> : null}
+          {car.description ? <section className="rounded-3xl border border-white/10 p-6 sm:p-8"><h2 className="trm-display text-xl font-black uppercase">La historia</h2><p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-zinc-400">{car.description}</p></section> : null}
+          {car.modifications ? <section className="rounded-3xl border border-white/10 p-6 sm:p-8"><h2 className="trm-display text-xl font-black uppercase">Modificaciones</h2><p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-zinc-400">{car.modifications}</p></section> : null}
         </div> : null}
+        {related.length?<section className="mt-12 border-t border-white/10 pt-8"><h2 className="trm-display text-2xl uppercase">Más proyectos {car.make}</h2><div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map(item=><CarCard key={item.id} car={item}/>)}</div></section>:null}
+        <div className="mt-8 flex flex-wrap gap-3"><Link className="trm-action-secondary" href="/revista/documentar-proyecto-coche-garage">Guía para documentar tu proyecto</Link><Link className="trm-action-secondary" href="/garage/new">Añadir mi coche</Link></div>
       </article>
     </main>
   );

@@ -8,6 +8,8 @@ type CarCardData = {
   make: string;
   model: string;
   year: number;
+  horsepower?: number | null;
+  engine?: string | null;
   imageUrl: string | null;
   owner: { username: string; name: string | null };
 };
@@ -36,6 +38,7 @@ export default function CarCard({ car }: { car: CarCardData }) {
           <p className="trm-kicker">Proyecto de la comunidad</p>
           <h3 className="trm-card-title mt-2 text-xl leading-tight">{car.make} {car.model}</h3>
           <p className="mt-2 truncate text-xs text-zinc-500">por @{car.owner.username}</p>
+          {car.horsepower||car.engine?<p className="mt-2 truncate text-xs text-orange-300">{[car.horsepower?car.horsepower+" CV":null,car.engine].filter(Boolean).join(" · ")}</p>:null}
         </div>
         <span className="trm-icon-frame h-10 w-10 shrink-0 rounded-xl transition-colors group-hover:border-orange-500/60">
           <TramasssoIcon name="arrow" frame={false} size="sm" />

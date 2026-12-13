@@ -3,26 +3,24 @@ import Link from "next/link";
 import TramasssoIcon from "@/components/ui/TramasssoIcon";
 import CarCard from "@/components/garage/CarCard";
 import SponsorSpotlight from "@/components/ads/SponsorSpotlight";
-import { latestPublicCars, searchPublicCars } from "@/app/lib/community-data";
+import { paginatedPublicCars } from "@/app/lib/community-data";
+import { parseGarageFilters,garageUrl } from "@/app/lib/garage-discovery";
 import { buildPremiumMetadata } from "@/app/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = buildPremiumMetadata({
+const garageMetadata = buildPremiumMetadata({
   title: "Garage de coches y proyectos en Canarias",
   description: "Explora coches, modificaciones y proyectos reales de la comunidad Tramassso. Comparte tu coche y descubre otros aficionados al motor.",
   path: "/garage",
 });
 
-export default async function GaragePage({ searchParams }: { searchParams: Promise<{ q?: string; make?: string; from?: string; to?: string }> }) {
-  const filters = await searchParams;
-  const q = typeof filters.q === "string" ? filters.q.slice(0, 60) : "";
-  const make = typeof filters.make === "string" ? filters.make.slice(0, 50) : "";
-  const from = filters.from ? Number(filters.from) : undefined;
-  const to = filters.to ? Number(filters.to) : undefined;
-  const searching = Boolean(q || make || from || to);
-  const cars = searching
-    ? await searchPublicCars({ q, make, minYear: from, maxYear: to })
-    : await latestPublicCars(24);
+type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
+export async function generateMetadata({searchParams}:Props):Promise<Metadata>{const filters=parseGarageFilters(await searchParams);return garageUrl(filters)==="/garage"?garageMetadata:{...garageMetadata,robots:{index:false,follow:true}};}
+export default async function GaragePage({searchParams}:Props) {
+  const filters=parseGarageFilters(await searchParams);
+  const {q,make}=filters;
+  const searching=Boolean(q||make||filters.minYear||filters.maxYear);
+  const {cars,total,page,pages,error}=await paginatedPublicCars(filters);
   return (
     <main className="min-h-screen bg-[#08090a] px-4 pb-20 pt-12 text-white sm:pt-16">
       <div className="mx-auto max-w-7xl">
@@ -42,7 +40,7 @@ export default async function GaragePage({ searchParams }: { searchParams: Promi
         </div>
 
         <form action="/garage" method="get"
-          className="trm-surface mt-10 grid min-w-0 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)_105px_105px_auto] xl:items-end">
+          className="trm-surface mt-10 grid min-w-0 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_100px_100px_minmax(130px,0.8fr)_auto] xl:items-end">
           <label className="min-w-0 text-xs font-bold uppercase tracking-wider text-zinc-400">
             Buscar coche
             <input name="q" defaultValue={q} maxLength={60} placeholder="Golf, Prelude, E30..."
@@ -55,14 +53,15 @@ export default async function GaragePage({ searchParams }: { searchParams: Promi
           </label>
           <label className="min-w-0 text-xs font-bold uppercase tracking-wider text-zinc-400">
             Desde
-            <input name="from" defaultValue={filters.from || ""} type="number" min={1900} max={2030} placeholder="1990"
+            <input name="from" defaultValue={filters.minYear || ""} type="number" min={1900} max={2030} placeholder="1990"
               className="mt-2 w-full rounded-xl border border-white/15 bg-black/50 px-3 py-3 text-base text-white outline-none focus:border-orange-500" />
           </label>
           <label className="min-w-0 text-xs font-bold uppercase tracking-wider text-zinc-400">
             Hasta
-            <input name="to" defaultValue={filters.to || ""} type="number" min={1900} max={2030} placeholder="2026"
+            <input name="to" defaultValue={filters.maxYear || ""} type="number" min={1900} max={2030} placeholder="2026"
               className="mt-2 w-full rounded-xl border border-white/15 bg-black/50 px-3 py-3 text-base text-white outline-none focus:border-orange-500" />
           </label>
+          <label className="min-w-0 text-xs font-bold uppercase tracking-wider text-zinc-400">Ordenar<select name="sort" defaultValue={filters.sort} className="mt-2 w-full min-w-0 rounded-xl border border-white/15 bg-black/50 px-3 py-3 text-base text-white"><option value="recent">Recientes</option><option value="oldest">Año ascendente</option><option value="power">Mayor potencia</option></select></label>
           <div className="flex items-end gap-2 sm:col-span-2 xl:col-span-1">
             <button type="submit" className="trm-action flex-1 xl:flex-none">
               <TramasssoIcon name="search" size="sm" frame={false} /> Buscar
@@ -72,10 +71,10 @@ export default async function GaragePage({ searchParams }: { searchParams: Promi
         </form>
 
         <div className="mt-10 flex items-center justify-between gap-4">
-          <p className="trm-kicker">{searching ? cars.length + " resultados encontrados" : "Últimos proyectos"}</p>
+          <p className="trm-kicker">{searching ? total + " resultados encontrados" : total + " proyectos de la comunidad"}</p>
           <span className="text-xs text-zinc-500">Coches de la comunidad</span>
         </div>
-        {cars.length ? (
+        {error ? <p role="alert" className="trm-surface mt-6 p-6 text-red-300">No hemos podido cargar el Garage. Inténtalo más tarde.</p> : cars.length ? (
           <div className="mt-5 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {cars.map((car) => <CarCard key={car.id} car={car} />)}
           </div>
@@ -94,6 +93,7 @@ export default async function GaragePage({ searchParams }: { searchParams: Promi
             </Link>
           </div>
         )}
+        {pages>1&&!error?<nav aria-label="Páginas del Garage" className="mt-8 flex flex-wrap items-center justify-between gap-4"><span className="text-sm text-zinc-400">Página {page} de {pages} · {total} proyectos</span><div className="flex gap-2">{page>1?<Link rel="prev" className="trm-action-secondary" href={garageUrl(filters,page-1)}>Anterior</Link>:null}{page<pages?<Link rel="next" className="trm-action-secondary" href={garageUrl(filters,page+1)}>Siguiente</Link>:null}</div></nav>:null}
         <SponsorSpotlight placement="garage" />
       </div>
     </main>
