@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-zinc-950 text-zinc-50 lg:flex">
-      <aside className="border-b border-white/10 bg-black/35 px-4 py-5 backdrop-blur-xl sm:px-5 sm:py-6 lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-6">
+      <aside className="border-b border-white/10 bg-black/35 px-4 py-5 backdrop-blur-xl sm:px-5 sm:py-6 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-6">
         <div className="space-y-3">
           <p className="text-[10px] uppercase tracking-[0.45em] text-zinc-500">Panel interno</p>
           <div>
@@ -33,6 +33,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <Link href="/admin" className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 transition hover:border-white/30 hover:text-white">Resumen</Link>
           <Link href="/events" className="rounded-2xl border border-zinc-800 px-4 py-3 transition hover:border-white/20 hover:bg-white/[0.03] hover:text-white">Eventos publicos</Link>
           <Link href="/admin/lanzamiento" className="rounded-2xl border border-orange-500/35 px-4 py-3 text-orange-400 hover:border-orange-500">Estado de lanzamiento</Link>
+          <Link href="/admin/patrocinadores" className="rounded-2xl border border-orange-500/30 px-4 py-3 text-orange-400 hover:border-orange-500">Estadísticas de colaboradores</Link>
           <Link href="/admin/revista" className="rounded-2xl border border-orange-500/30 px-4 py-3 text-orange-400 hover:border-orange-500">Revista editorial</Link>
           <Link href="/admin/community" className="rounded-2xl border border-orange-500/30 px-4 py-3 text-orange-400 transition hover:border-orange-500/60 hover:bg-orange-500/[0.05]">Moderacion de comunidad</Link>
           <Link href="/routes" className="rounded-2xl border border-zinc-800 px-4 py-3 transition hover:border-white/20 hover:bg-white/[0.03] hover:text-white">Rutas publicas</Link>

@@ -497,3 +497,13 @@ model CarProjectEntry {
 
   @@index([carId, isPublic, occurredOn])
 }
+
+model SponsorMetricDaily {
+  partnerId String @db.Uuid
+  day DateTime @db.Date
+  placement String
+  kind String
+  count Int @default(0)
+  @@id([partnerId, day, placement, kind])
+  @@index([day])
+}

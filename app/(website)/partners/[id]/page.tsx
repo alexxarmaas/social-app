@@ -1,3 +1,5 @@
+import SponsorImpression from "@/components/partners/SponsorImpression";
+import {sponsorMetricsEnabled} from "@/app/lib/sponsor-metrics-config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TrackSponsorClick from "@/components/TrackSponsorClick";
@@ -84,6 +86,7 @@ export default async function PartnerDetailsPage({ params }: PartnerPageProps) {
         />
 
         <div className="space-y-4">
+          {sponsorMetricsEnabled()?<SponsorImpression partnerId={partner.id} placement="profile"/>:null}
           <p className="racing-eyebrow text-[9px] uppercase tracking-[0.4em] text-zinc-500 sm:text-[10px] sm:tracking-[0.45em]">{partner.category}</p>
           <h1 className="text-balance break-words text-2xl font-black uppercase tracking-[0.05em] text-white sm:text-3xl lg:text-4xl">{partner.name}</h1>
           <p className="max-w-3xl text-[13px] leading-6 text-zinc-400 sm:text-sm">
@@ -121,12 +124,12 @@ export default async function PartnerDetailsPage({ params }: PartnerPageProps) {
             Volver al directorio
           </Link>
           {partner.website_url ? (
-            <TrackSponsorClick sponsorName={partner.name} websiteUrl={partner.website_url} className="racing-button inline-flex justify-center rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] transition">
+            <TrackSponsorClick sponsorName={partner.name} websiteUrl={partner.website_url} placement="profile" partnerId={partner.id} metricsEnabled={sponsorMetricsEnabled()} className="racing-button inline-flex justify-center rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] transition">
               Visitar web
             </TrackSponsorClick>
           ) : null}
           {partner.instagram_url ? (
-            <TrackSponsorClick sponsorName={`${partner.name} · Instagram`} websiteUrl={partner.instagram_url} className="inline-flex justify-center rounded-full border border-zinc-800 px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] text-zinc-300 transition hover:border-red-500/60 hover:text-white">
+            <TrackSponsorClick sponsorName={`${partner.name} · Instagram`} websiteUrl={partner.instagram_url} placement="profile" partnerId={partner.id} metricKind="instagram" metricsEnabled={sponsorMetricsEnabled()} className="inline-flex justify-center rounded-full border border-zinc-800 px-5 py-3 text-xs font-semibold uppercase tracking-[0.28em] text-zinc-300 transition hover:border-red-500/60 hover:text-white">
               Instagram
             </TrackSponsorClick>
           ) : null}
