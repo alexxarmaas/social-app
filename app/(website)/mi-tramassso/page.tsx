@@ -1,3 +1,5 @@
+import Achievements from "@/components/community/Achievements";
+import {publicAchievementCounts} from "@/app/lib/achievement-store";
 import BonoaLink from "@/components/partners/BonoaLink";
 import Link from "next/link";
 import TramasssoIcon from "@/components/ui/TramasssoIcon";
@@ -33,6 +35,7 @@ export default async function MyTramasssoPage() {
   ]);
   if (!member) redirect("/login");
 
+  const achievementCounts=await publicAchievementCounts(userId,enabled);
   const steps = buildOnboardingSteps({
     hasBio: Boolean(member.bio?.trim()),
     carCount: member._count.cars,
@@ -74,6 +77,7 @@ export default async function MyTramasssoPage() {
           </Link>)}
         </section>
 
+        <Achievements personal stats={{cars:member._count.cars,hasBio:Boolean(member.bio?.trim()),socialEnabled:enabled,...achievementCounts}}/>
         <BonoaLink />
 
         <section aria-labelledby="next-steps" className="mt-12 grid items-start gap-6 lg:grid-cols-[0.7fr_1.3fr]">

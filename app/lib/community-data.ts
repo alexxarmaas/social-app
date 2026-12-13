@@ -1,3 +1,4 @@
+import {canaryWeekKey,weeklySpotlightId} from "./community-achievements";
 import type { Prisma } from "@prisma/client";
 import { GARAGE_PAGE_SIZE, type GarageFilters } from "./garage-discovery";
 import { prisma } from "@/app/lib/prisma";
@@ -87,4 +88,12 @@ export async function paginatedPublicCars(filters:GarageFilters) {
 }
 export async function relatedPublicCars(id:string,make:string) {
   try{return await prisma.car.findMany({where:{id:{not:id},make:{equals:make,mode:"insensitive"}},orderBy:[{createdAt:"desc"},{id:"asc"}],take:3,select:carSelection});}catch{return [];}
+}
+
+export async function weeklyGarageSpotlight(){
+ try{
+ const candidates=await prisma.car.findMany({where:{imageUrl:{not:null}},select:{id:true},orderBy:{id:"asc"},take:500});
+ const id=weeklySpotlightId(candidates.map(car=>car.id),canaryWeekKey(new Date()));
+ return id?await prisma.car.findUnique({where:{id},select:carSelection}):null;
+ }catch{return null;}
 }

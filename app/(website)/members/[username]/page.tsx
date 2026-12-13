@@ -1,3 +1,5 @@
+import Achievements from "@/components/community/Achievements";
+import {publicAchievementCounts} from "@/app/lib/achievement-store";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -50,6 +52,7 @@ export default async function MemberPage({ params }: Props) {
   const session = await getServerSession(authOptions);
   const enabled = socialEnabled();
   const isSelf = session?.user?.id === member.id;
+  const achievementCounts=await publicAchievementCounts(member.id,enabled);
   const following = enabled && session?.user?.id && !isSelf
     ? Boolean(await prisma.follow.findUnique({
         where: { followerId_followingId: { followerId: session.user.id, followingId: member.id } },
@@ -73,6 +76,7 @@ export default async function MemberPage({ params }: Props) {
           {member.location ? <p className="mt-4 text-xs font-medium uppercase tracking-wide text-zinc-400">📍 {member.location}</p> : null}
           <p className="mt-6 text-xs uppercase tracking-widest text-orange-500">{member.cars.length} coches en su garage</p>
         </div>
+        <Achievements stats={{cars:member.cars.length,hasBio:Boolean(member.bio?.trim()),socialEnabled:enabled,...achievementCounts}}/>
         <h2 className="trm-display mt-12 text-2xl font-black uppercase tracking-wider">Sus proyectos</h2>
         {member.cars.length ? <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">{member.cars.map((car) => <CarCard key={car.id} car={car} />)}</div> :
           <p className="mt-6 rounded-2xl border border-white/10 p-8 text-sm text-zinc-500">Aun no hay vehiculos publicados en este perfil.</p>}
