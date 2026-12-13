@@ -1,5 +1,5 @@
 -- Additive, no existing rows or tables are changed.
-CREATE TABLE "EditorialEntry" (
+CREATE TABLE IF NOT EXISTS "EditorialEntry" (
   "slug" TEXT NOT NULL PRIMARY KEY,
   "title" TEXT NOT NULL,
   "description" TEXT NOT NULL,
@@ -16,7 +16,7 @@ CREATE TABLE "EditorialEntry" (
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "EditorialEntry_publish_date" CHECK ("status" = 'draft' OR "publishedAt" IS NOT NULL)
 );
-CREATE INDEX "EditorialEntry_status_publishedAt_idx" ON "EditorialEntry"("status","publishedAt");
+CREATE INDEX IF NOT EXISTS "EditorialEntry_status_publishedAt_idx" ON "EditorialEntry"("status","publishedAt");
 ALTER TABLE "EditorialEntry" ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE "EditorialEntry" FROM PUBLIC;
 DO $roles$

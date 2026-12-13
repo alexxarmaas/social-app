@@ -18,3 +18,5 @@ Primera entrega: dominio canónico www, eliminación de canonical global, metada
 - Nueva tabla privada EditorialEntry; aplicar migración aditiva en staging, probar borrador/publicación programada, permisos y RLS antes de producción. No ejecutar baseline ni semillas destructivas.
 - /admin/revista gestiona artículos nuevos, con título, descripción, portada, texto alternativo, secciones y campos SEO. Las tres guías originales permanecen en código y son de solo lectura; sus slugs se reservan.
 - Revista, portada y sitemap incorporan únicamente publicaciones con fecha alcanzada. Si la tabla no existe, la revista usa las guías originales y el gestor muestra una advertencia. No aplicar migración automáticamente desde Vercel.
+
+La migración editorial es idempotente para permitir aplicar el mismo DDL aditivo con el gestor autorizado de Supabase cuando no se disponga de un runner Prisma con credenciales de producción. El siguiente `prisma migrate deploy` podrá registrar la migración sin recrear la tabla ni perder contenido. No editar manualmente el historial `_prisma_migrations`. No usar este procedimiento si ya existe una tabla EditorialEntry con contrato diferente.
