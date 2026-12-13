@@ -1,3 +1,5 @@
+import SponsorImpression from "@/components/partners/SponsorImpression";
+import {sponsorMetricsEnabled} from "@/app/lib/sponsor-metrics-config";
 import Link from "next/link";
 import TramasssoIcon from "@/components/ui/TramasssoIcon";
 import { listPublicPartners } from "@/app/lib/tramassso-content";
@@ -12,6 +14,7 @@ export default async function SponsorSpotlight({ placement }: { placement: "home
   const destination = partner.website_url || partner.instagram_url;
   return (
     <aside aria-label="Colaborador destacado" className="trm-surface mt-12 overflow-hidden p-6 sm:p-7">
+      {sponsorMetricsEnabled()?<SponsorImpression partnerId={partner.id} placement={placement}/>:null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="trm-pill"><TramasssoIcon name="partners" frame={false} size="sm" /> Colaborador destacado</span>
         <Link href="/anunciarse" className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-400 hover:text-orange-300">
@@ -26,7 +29,7 @@ export default async function SponsorSpotlight({ placement }: { placement: "home
           {partner.description ? <p className="mt-3 line-clamp-2 text-sm leading-6 text-zinc-400">{partner.description}</p> : null}
         </div>
         {destination ? (
-          <TrackSponsorClick sponsorName={partner.name} websiteUrl={destination} placement={placement}
+          <TrackSponsorClick sponsorName={partner.name} websiteUrl={destination} placement={placement} partnerId={partner.id} metricKind={partner.website_url?"website":"instagram"} metricsEnabled={sponsorMetricsEnabled()}
             className="trm-action w-full md:w-auto">
             Visitar colaborador <TramasssoIcon name="arrow" size="sm" frame={false} />
           </TrackSponsorClick>

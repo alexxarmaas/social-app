@@ -1,3 +1,5 @@
+import SponsorImpression from "@/components/partners/SponsorImpression";
+import {sponsorMetricsEnabled} from "@/app/lib/sponsor-metrics-config";
 import BonoaLink from "@/components/partners/BonoaLink";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -50,6 +52,7 @@ export default async function PartnersPage({searchParams}:Props) {
           <div className="mt-10 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
             {visible.map((partner) => (
               <article key={partner.id} className="trm-surface flex min-w-0 flex-col p-6">
+                {sponsorMetricsEnabled()?<SponsorImpression partnerId={partner.id} placement="directory"/>:null}
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <TramasssoIcon name="partners" size="md" />
                   {partner.is_featured ? (
@@ -70,13 +73,13 @@ export default async function PartnersPage({searchParams}:Props) {
                     Ver perfil <TramasssoIcon name="arrow" frame={false} size="sm" />
                   </Link>
                   {partner.website_url ? (
-                    <TrackSponsorClick sponsorName={partner.name} websiteUrl={partner.website_url}
+                    <TrackSponsorClick sponsorName={partner.name} websiteUrl={partner.website_url} partnerId={partner.id} metricsEnabled={sponsorMetricsEnabled()}
                       className="trm-action-secondary w-full sm:w-auto">
                       Visitar web <TramasssoIcon name="arrow" frame={false} size="sm" />
                     </TrackSponsorClick>
                   ) : null}
                   {partner.instagram_url ? (
-                    <TrackSponsorClick sponsorName={partner.name + " · Instagram"} websiteUrl={partner.instagram_url}
+                    <TrackSponsorClick sponsorName={partner.name + " · Instagram"} websiteUrl={partner.instagram_url} partnerId={partner.id} metricKind="instagram" metricsEnabled={sponsorMetricsEnabled()}
                       className="trm-action-secondary w-full sm:w-auto">
                       <TramasssoIcon name="instagram" frame={false} size="sm" /> Instagram
                     </TrackSponsorClick>
