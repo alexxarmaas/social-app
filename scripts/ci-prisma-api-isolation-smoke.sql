@@ -32,7 +32,8 @@ BEGIN
     'PostReport',
     'EditorialEntry',
     'CarProjectEntry',
-    'SponsorMetricDaily'
+    'SponsorMetricDaily',
+    'MarketplaceInquiry'
   ] LOOP
     IF to_regclass(format('public.%I', table_name)) IS NOT NULL THEN
       IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename=table_name AND NOT rowsecurity) THEN

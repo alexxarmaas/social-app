@@ -36,6 +36,7 @@ model User {
   clubMemberships     ClubMember[]
   eventsAttending     EventAttendee[]
   marketplaceListings MarketplaceListing[]
+  marketplaceInquiries MarketplaceInquiry[]
   ownedStores         Store[]
   createdEvents       Event[] @relation("EventCreator")
 
@@ -298,7 +299,9 @@ model MarketplaceListing {
   condition   String // "new", "used", "refurbished"
   imageUrls   String? // JSON array of image URLs
   location    String?
-  status      String   @default("active") // "active", "sold", "pending"
+  status      String   @default("active") // "active", "sold", "pending", "hidden"
+  marketplacePilot Boolean @default(false)
+  inquiries MarketplaceInquiry[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -506,4 +509,18 @@ model SponsorMetricDaily {
   count Int @default(0)
   @@id([partnerId, day, placement, kind])
   @@index([day])
+}
+
+model MarketplaceInquiry {
+ id String @id @default(uuid())
+ listingId String
+ listing MarketplaceListing @relation(fields:[listingId], references:[id], onDelete:Cascade)
+ buyerId String
+ buyer User @relation(fields:[buyerId], references:[id], onDelete:Cascade)
+ message String
+ reply String?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([listingId,buyerId])
+ @@index([buyerId,createdAt])
 }

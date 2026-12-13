@@ -16,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
         "/garage/mine", "/garage/new", "/login", "/register",
         "/my-events", "/entry", "/tickets", "/verify-email",
         "/forgot-password", "/reset-password", "/notifications", "/mi-tramassso",
-        "/reccemind", "/acceso-reccemind", "/clubs/new",
+        "/reccemind", "/acceso-reccemind", "/clubs/new", "/mercadillo/nuevo", "/mercadillo/mis-anuncios",
       ],
     }],
     sitemap: new URL("/sitemap.xml", metadataBase).toString(),
