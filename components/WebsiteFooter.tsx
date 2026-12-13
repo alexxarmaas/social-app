@@ -7,6 +7,7 @@ const sections = [
   { name: "Garage", href: "/garage" }, { name: "Comunidad", href: "/community" },
   { name: "Miembros", href: "/members" }, { name: "Clubes", href: "/clubs" },
   { name: "Eventos", href: "/events" }, { name: "Rutas", href: "/routes" },
+  { name: "Revista del motor", href: "/revista" },
 ];
 
 export default async function WebsiteFooter() {

@@ -1,3 +1,5 @@
+import { buildPremiumMetadata, metadataBase } from "@/app/lib/seo";
+import { serializeJsonLd } from "@/app/lib/json-ld";
 import Image from "next/image";
 import Link from "next/link";
 import { listPublicEvents, listPublicPartners, listPublicRoutes } from "@/app/lib/tramassso-content";
@@ -12,6 +14,7 @@ import { isValidAdsenseSlot } from "@/app/lib/adsense";
 import { communityRegistrationReady } from "@/app/lib/community-security";
 
 export const revalidate = 60;
+export const metadata = buildPremiumMetadata({ title: "Tramassso: comunidad del motor en Canarias", description: "Descubre concentraciones, clubes, eventos, rutas y proyectos de coches en Canarias. Únete a la comunidad del motor nacida en Gran Canaria.", path: "/", extra: { title: { absolute: "Tramassso | Comunidad del motor en Canarias" } } });
 
 export default async function HomePage() {
   const [{ events }, { routes }, { partners }, cars] = await Promise.all([
@@ -25,6 +28,7 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#08090a] text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": metadataBase.toString() + "#organization", name: "Tramassso", url: metadataBase.toString(), sameAs: ["https://www.instagram.com/tramassso_/"] }, { "@type": "WebSite", "@id": metadataBase.toString() + "#website", name: "Tramassso", url: metadataBase.toString(), inLanguage: "es", publisher: { "@id": metadataBase.toString() + "#organization" } }] }) }} />
       <section className="relative isolate overflow-hidden border-b border-white/10">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_32%,rgba(255,106,0,0.11),transparent_48%),linear-gradient(180deg,#0c0c0e,#08090a)]" />
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-14 sm:px-5 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-8 lg:py-24">

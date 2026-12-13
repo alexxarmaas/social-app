@@ -14,11 +14,9 @@ export const metadata: Metadata = {
     template: "%s | Tramassso",
   },
   description: "Tramassso es la comunidad gratuita del motor. Crea tu garaje, comparte tu proyecto, descubre quedadas y explora rutas desde Gran Canaria.",
-  alternates: { canonical: "/" },
   openGraph: {
     title: "Tramassso | Comunidad del motor, garajes y eventos",
     description: "Tu coche, tu historia, tu comunidad. Descubre Garage, eventos y rutas en Tramassso.",
-    url: "/",
     siteName: "Tramassso",
     images: [luxuryFallbackImage],
     locale: "es_ES",
@@ -35,6 +33,6 @@ export default function WebsiteLayout({ children }: { children: React.ReactNode 
         Vista previa en solo lectura: registro, inscripciones y cambios desactivados hasta configurar staging aislado.
       </div>
     ) : null}
-    {children}<WebsiteFooter /><FloatingInstagram />
+    <div className="trm-public-content">{children}</div><WebsiteFooter /><FloatingInstagram />
   </>;
 }

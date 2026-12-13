@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { editorialArticles } from "@/app/lib/editorial";
 import { metadataBase } from "@/app/lib/seo";
 import { prisma } from "@/app/lib/prisma";
 import { listPublicEvents, listPublicRoutes, listPublicPartners, listPastEvents } from "@/app/lib/tramassso-content";
@@ -8,7 +9,8 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = [
     "", "/garage", "/empezar", "/members", "/community", "/clubs", "/events", "/routes",
-    "/partners", "/anunciarse", "/about", "/who-are-we", "/privacidad",
+    "/partners", "/anunciarse", "/about", "/who-are-we", "/privacidad", "/revista",
+    ...editorialArticles.map((article) => "/revista/" + article.slug),
   ];
   const entries: MetadataRoute.Sitemap = paths.map((path) => ({
     url: new URL(path || "/", metadataBase).toString(),

@@ -8,8 +8,8 @@ import { buildPremiumMetadata } from "@/app/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildPremiumMetadata({
-  title: "Garage: coches de la comunidad",
-  description: "Explora proyectos reales de la comunidad Tramassso. Descubre coches, modificaciones e historias y comparte tu propio garaje.",
+  title: "Garage de coches y proyectos en Canarias",
+  description: "Explora coches, modificaciones y proyectos reales de la comunidad Tramassso. Comparte tu coche y descubre otros aficionados al motor.",
   path: "/garage",
 });
 
