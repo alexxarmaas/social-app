@@ -17,3 +17,5 @@ BEGIN
  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN EXECUTE 'REVOKE ALL ON TABLE public."MarketplaceInquiry" FROM anon'; END IF;
  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN EXECUTE 'REVOKE ALL ON TABLE public."MarketplaceInquiry" FROM authenticated'; END IF;
 END $roles$;
+
+CREATE INDEX "MarketplaceListing_marketplacePilot_status_createdAt_idx" ON public."MarketplaceListing"("marketplacePilot","status","createdAt");

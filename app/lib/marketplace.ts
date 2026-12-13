@@ -18,7 +18,7 @@ export const marketAction=z.discriminatedUnion("action",[
 ]);
 export function marketEnabled(){return process.env.TRAMASSSO_MARKETPLACE_ENABLED==="true";}
 export function marketPhoto(value:string,cloud:string,userId:string){
- if(!value||!cloud)return false;
+ if(!value||!/^[a-zA-Z0-9_-]+$/.test(cloud)||!id.safeParse(userId).success)return false;
  try{const u=new URL(value);return u.protocol==="https:"&&u.hostname==="res.cloudinary.com"&&!u.port&&!u.username&&!u.password&&!u.search&&!u.hash&&u.pathname.startsWith("/"+cloud+"/image/upload/")&&new RegExp("^/"+cloud.replace(/[^a-zA-Z0-9_-]/g,"")+"/image/upload/v[0-9]+/tramassso/marketplace/"+userId+"/[a-f0-9-]+\\.(jpg|jpeg|png|webp|avif)$","i").test(u.pathname);}catch{return false;}
 }
 export function marketPrice(price:number){return new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(price);}

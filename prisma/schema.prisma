@@ -310,6 +310,7 @@ model MarketplaceListing {
 
   storeId String?
   store   Store?  @relation(fields: [storeId], references: [id], onDelete: SetNull)
+  @@index([marketplacePilot,status,createdAt])
 }
 
 // Store model for marketplace stores

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -17,9 +17,11 @@ const primary = [
   { href: "/partners", label: "Directorio", icon: "partners" },
 ] satisfies { href: string; label: string; icon: TramasssoIconName }[];
 
-export default function WebsiteNav({ registrationOpen, socialOpen }: { registrationOpen: boolean; socialOpen: boolean }) {
+export default function WebsiteNav({ registrationOpen, socialOpen, marketOpen=false }: { registrationOpen: boolean; socialOpen: boolean; marketOpen?:boolean }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
+  const sections=marketOpen?[...primary,{href:"/mercadillo",label:"Mercadillo",icon:"tools" as const}]:primary;
+  useEffect(()=>{if(!open)return;const close=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false);};window.addEventListener("keydown",close);return()=>window.removeEventListener("keydown",close);},[open]);
   const { status } = useSession();
   const accountHref = status === "authenticated" ? "/mi-tramassso" : registrationOpen ? "/register" : "/empezar";
   const accountText = status === "authenticated" ? "Mi Tramassso" : registrationOpen ? "Unirme gratis" : "Descubrir";
@@ -33,7 +35,7 @@ export default function WebsiteNav({ registrationOpen, socialOpen }: { registrat
           Tramassso<span className="text-orange-500">.</span>
         </Link>
         <div className="hidden items-center gap-0.5 xl:flex" aria-label="Secciones">
-          {primary.map((item) => (
+          {sections.map((item) => (
             <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined}
               className={"rounded-lg px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.045em] transition-colors " +
                 (active(item.href) ? "bg-orange-500/10 text-orange-400" : "text-zinc-400 hover:bg-white/[0.045] hover:text-white")}>
@@ -63,9 +65,9 @@ export default function WebsiteNav({ registrationOpen, socialOpen }: { registrat
         </button>
       </nav>
       {open ? (
-        <div id="tramassso-mobile-nav" className="border-t border-white/10 bg-[#0b0c0e] px-4 pb-6 pt-4 shadow-2xl xl:hidden">
+        <div id="tramassso-mobile-nav" className="max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#0b0c0e] px-4 pb-6 pt-4 shadow-2xl xl:hidden">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-2 sm:grid-cols-2">
-            {primary.map((item) => (
+            {sections.map((item) => (
               <Link key={item.href} href={item.href} onClick={() => setOpen(false)}
                 aria-current={active(item.href) ? "page" : undefined}
                 className={"flex min-h-12 items-center gap-3 rounded-xl border px-4 py-3 text-sm font-bold " +

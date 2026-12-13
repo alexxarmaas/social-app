@@ -1,3 +1,4 @@
+import {marketEnabled} from "@/app/lib/marketplace";
 import type { Metadata } from "next";
 import { luxuryFallbackImage, metadataBase } from "@/app/lib/seo";
 import PwaProvider from "@/components/pwa/PwaProvider";
@@ -28,7 +29,7 @@ export default function WebsiteLayout({ children }: { children: React.ReactNode 
   const isPreview = process.env.VERCEL_ENV === "preview" || process.env.TRAMASSSO_STAGING_MODE === "true";
   const readOnly = isPreview && !isIsolatedStagingReady(process.env);
   return <PwaProvider enabled={!isPreview}>
-    <WebsiteNav registrationOpen={communityRegistrationReady()} socialOpen={socialEnabled()} />
+    <WebsiteNav registrationOpen={communityRegistrationReady()} socialOpen={socialEnabled()} marketOpen={marketEnabled()} />
     {readOnly ? (
       <div role="status" className="border-b border-orange-500/30 bg-[#28120c] px-4 py-2.5 text-center text-xs font-semibold leading-5 text-orange-200">
         Vista previa en solo lectura: registro, inscripciones y cambios desactivados hasta configurar staging aislado.
