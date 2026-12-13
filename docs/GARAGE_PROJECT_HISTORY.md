@@ -1,0 +1,3 @@
+# Historial de evolución
+
+Nueva tabla aditiva CarProjectEntry con RLS, sin privilegios de roles públicos. Cada entrada tiene fecha, categoría, título, descripción y visibilidad privada por defecto. Únicamente el propietario puede crear, editar o eliminar; consultas públicas filtran isPublic=true y seleccionan exclusivamente los campos del historial. Se limita a 100 entradas por coche con bloqueo transaccional y rate limit persistente. El historial anterior en texto libre no se modifica. No se almacenan facturas, gastos ni imágenes privadas en esta fase. Validar CI, aislamiento y flujos autenticados en staging antes de activar la migración de producción. Si no existe la tabla, la ficha funciona sin historial y el editor muestra aviso.
