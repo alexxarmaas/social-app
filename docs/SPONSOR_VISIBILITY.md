@@ -1,0 +1,3 @@
+# Visibilidad de colaboradores
+
+Contador diario de clics explícitos hacia web e Instagram desde portada, Garage, clubes, directorio y ficha. Conserva eventos existentes de Vercel Analytics sin usarlos como histórico del contador. Solo guarda día, ID público de colaborador, ubicación, destino y total; no guarda IP, cuenta, cookie o dispositivo. No afirma visitas únicas, impresiones, ventas ni canjes. El endpoint restringe origen, catálogo y dimensiones, aplica límite agregado; los bots aún pueden afectar las cifras. No bloquea enlaces cuando falla. Panel exclusivo de administración /admin/patrocinadores con comprobación de rol actual. Migración aditiva privada; no activar en producción hasta validar CI y permisos. Bonoa no se modifica ni se replica.

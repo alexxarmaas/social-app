@@ -70,13 +70,13 @@ export default async function PartnersPage({searchParams}:Props) {
                     Ver perfil <TramasssoIcon name="arrow" frame={false} size="sm" />
                   </Link>
                   {partner.website_url ? (
-                    <TrackSponsorClick sponsorName={partner.name} websiteUrl={partner.website_url}
+                    <TrackSponsorClick sponsorName={partner.name} partnerId={partner.id} destination="website" websiteUrl={partner.website_url}
                       className="trm-action-secondary w-full sm:w-auto">
                       Visitar web <TramasssoIcon name="arrow" frame={false} size="sm" />
                     </TrackSponsorClick>
                   ) : null}
                   {partner.instagram_url ? (
-                    <TrackSponsorClick sponsorName={partner.name + " · Instagram"} websiteUrl={partner.instagram_url}
+                    <TrackSponsorClick sponsorName={partner.name + " · Instagram"} partnerId={partner.id} destination="instagram" websiteUrl={partner.instagram_url}
                       className="trm-action-secondary w-full sm:w-auto">
                       <TramasssoIcon name="instagram" frame={false} size="sm" /> Instagram
                     </TrackSponsorClick>
