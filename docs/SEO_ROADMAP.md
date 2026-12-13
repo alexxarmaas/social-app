@@ -8,3 +8,8 @@ Primera entrega: dominio canónico www, eliminación de canonical global, metada
 3. Diseñar CMS editorial y galerías (migraciones aditivas, permisos, moderación, imágenes). Publicar únicamente contenido verificado.
 4. Páginas por isla y directorio profesional solo con contenido suficiente. Slugs descriptivos con redirecciones permanentes conservando IDs antiguos.
 5. Revisar privacidad, sesiones y rate limiter antes de ampliar registro. Medir conversiones y crecimiento; no prometer rankings.
+
+## Archivo de eventos
+- Calendario por meses en horario canario, con fechas procedentes del catálogo existente.
+- Archivo /galerias reutiliza fotos ya publicadas desde el panel de eventos. Sin imágenes no se indexa ni entra en el sitemap.
+- Las fichas de eventos con fecha pasada dejan de mostrar formularios o CTA de inscripción. No modifica la base de datos ni los registros.

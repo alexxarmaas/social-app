@@ -31,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   if (content.status === "fulfilled") {
     const [future, past, routes, partners] = content.value;
+    if (past.events.some(event => event.gallery_urls.length > 0)) entries.push({ url: new URL("/galerias", metadataBase).toString() });
     const seen = new Set<string>();
     for (const event of [...future.events, ...past.events]) {
       if (seen.has(event.id)) continue;

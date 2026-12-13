@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { eventRegistrationClosed } from "@/app/lib/event-discovery";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MdArrowOutward } from "react-icons/md";
@@ -64,11 +66,12 @@ export default async function EventDetailsPage({ params }: EventPageProps) {
     notFound();
   }
 
-  const { remaining } = event.participation_mode === "managed"
+  const registrationClosed = eventRegistrationClosed(event.date);
+  const { remaining } = !registrationClosed && event.participation_mode === "managed"
     ? await getEventAvailability(event.id, event.max_participants)
     : { remaining: null };
 
-  const status = registrationState(
+  const status = registrationClosed ? { label: "Inscripciones cerradas", className: "border-zinc-700 bg-white/5 text-zinc-300" } : registrationState(
     event.participation_mode,
     remaining,
     Boolean(event.external_registration_url),
@@ -147,17 +150,17 @@ export default async function EventDetailsPage({ params }: EventPageProps) {
               ) : null}
             </div>
 
-            <EventCountdown date={event.date} compact />
+            {!registrationClosed ? <EventCountdown date={event.date} compact /> : null}
             <ContentActions title={event.title} location={event.location} kind="event" contentId={event.id} />
           </div>
 
           <aside className="rounded-[1.5rem] border border-zinc-800 bg-black/30 p-4 sm:p-5 lg:sticky lg:top-24">
             <p className="text-[9px] uppercase tracking-[0.35em] text-zinc-500">Participación</p>
             <h2 className="mt-3 text-xl font-black uppercase tracking-[0.04em] text-white">
-              {event.participation_mode === "external" ? "Reserva tu plaza" : "Participa en el evento"}
+              {registrationClosed ? "Fecha del encuentro pasada" : event.participation_mode === "external" ? "Reserva tu plaza" : "Participa en el evento"}
             </h2>
 
-            {event.participation_mode === "external" && event.external_registration_url ? (
+            {registrationClosed ? <div className="mt-4 space-y-3"><p className="text-sm leading-6 text-zinc-400">Ya no se admiten nuevas inscripciones. Descubre las próximas citas o las fotografías publicadas.</p><Link className="trm-action-secondary w-full" href="/events">Próximos eventos</Link>{event.gallery_urls.length ? <Link className="trm-action-secondary w-full" href="#event-gallery-title">Ver fotografías</Link> : null}</div> : event.participation_mode === "external" && event.external_registration_url ? (
               <>
                 <p className="mt-3 text-sm leading-6 text-zinc-400">
                   La inscripción la gestiona {event.organizer_name || "el organizador oficial"}. El enlace se abrirá en una pestaña nueva.
@@ -180,18 +183,19 @@ export default async function EventDetailsPage({ params }: EventPageProps) {
           </aside>
         </div>
 
-        {event.participation_mode !== "external" ? (
+        {!registrationClosed && event.participation_mode !== "external" ? (
           <EventParticipation event={event} remaining={remaining} />
         ) : null}
 
         {event.gallery_urls.length > 0 ? (
           <section className="border-t border-zinc-800/80 pt-6" aria-labelledby="event-gallery-title">
             <p className="text-[9px] uppercase tracking-[0.4em] text-zinc-500">Galería</p>
-            <h2 id="event-gallery-title" className="mt-3 text-xl font-black uppercase tracking-[0.05em] text-white sm:text-2xl">
+            <h2 id="event-gallery-title" className="mt-3 scroll-mt-28 font-sans text-xl font-black uppercase tracking-[0.05em] text-white sm:text-2xl">
               Imágenes del evento
             </h2>
             <div className="mt-5">
               <LightboxGallery images={event.gallery_urls} title={event.title} />
+              <Link href="/galerias" className="trm-action-secondary mt-6">Ver todas las galerías</Link>
             </div>
           </section>
         ) : null}
