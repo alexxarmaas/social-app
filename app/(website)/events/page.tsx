@@ -1,3 +1,4 @@
+import { islands, eventIslandCounts } from "@/app/lib/event-islands";
 import { groupEventsByMonth } from "@/app/lib/event-discovery";
 import type { Metadata } from "next";
 import { Fragment } from "react";
@@ -21,6 +22,7 @@ export const metadata: Metadata = buildPremiumMetadata({
 export default async function EventsFeedPage() {
   const [{ events, error }, { events: pastEvents }] = await Promise.all([listPublicEvents(), listPastEvents()]);
   const months = groupEventsByMonth(events);
+  const islandCounts = eventIslandCounts([...events, ...pastEvents]);
   const adSlot = getAdsenseSlot(process.env.NEXT_PUBLIC_ADSENSE_SLOT_EVENTS_1, TRAMASSSO_ADSENSE_SLOTS.events);
 
   return (
@@ -32,6 +34,7 @@ export default async function EventsFeedPage() {
           Calendario de quedadas, concentraciones y encuentros de motor en Canarias. Descubre las próximas citas y revive los encuentros anteriores.
         </p>
         <div className="mt-7 flex flex-wrap gap-3"><Link className="trm-action-secondary" href="#calendario">Próximas fechas</Link><Link className="trm-action-secondary" href="/galerias">Galerías de eventos</Link><Link className="trm-action-secondary" href="/revista/concentraciones-coches-canarias">Guía de concentraciones</Link></div>
+        <section aria-labelledby="island-heading" className="mt-8"><h2 id="island-heading" className="font-sans text-xl font-black uppercase">Motor por islas</h2><p className="mt-2 text-sm text-zinc-400">Explora las citas y encuentros archivados por isla.</p><div className="mt-4 flex flex-wrap gap-2">{islands.filter(island=>(islandCounts[island.slug]??0)>0).map(island=><Link key={island.slug} href={"/events/islas/"+island.slug} className="trm-action-secondary">{island.name} <span className="text-orange-400">{islandCounts[island.slug]}</span></Link>)}</div></section>
         {months.length > 0 ? <section aria-labelledby="calendar-title" className="trm-surface mt-9 p-5 sm:p-7">
           <h2 id="calendar-title" className="font-sans text-2xl font-black uppercase">Calendario del motor</h2>
           <div className="mt-5 grid gap-5 md:grid-cols-2">{months.map(month => <div key={month.key} className="min-w-0"><h3 className="trm-kicker mb-3">{month.label}</h3><ul className="divide-y divide-white/10">{month.events.map(event => <li key={event.id}><Link href={"/events/"+event.id} className="flex items-center gap-4 py-3 hover:text-orange-300"><time dateTime={event.date} className="shrink-0 rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-sm font-bold text-orange-300">{new Intl.DateTimeFormat("es-ES",{timeZone:"Atlantic/Canary",day:"numeric"}).format(new Date(event.date))}</time><span className="min-w-0"><span className="block font-bold">{event.title}</span><span className="block text-xs text-zinc-400">{event.location}</span></span></Link></li>)}</ul></div>)}</div>
