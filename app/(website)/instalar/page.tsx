@@ -1,0 +1,6 @@
+import Link from "next/link";
+import Image from "next/image";
+import {buildPremiumMetadata} from "@/app/lib/seo";
+import InstallInstructions from "@/components/pwa/InstallInstructions";
+export const metadata=buildPremiumMetadata({title:"Instala la app de Tramassso",description:"Añade Tramassso a la pantalla de inicio de tu móvil y accede al Garage, eventos y comunidad del motor sin descargar una aplicación de una tienda.",path:"/instalar"});
+export default function InstallPage(){return <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16"><div className="trm-surface flex flex-wrap items-center gap-6 p-6 sm:p-10"><Image src="/pwa-icon/192" width={112} height={112} alt="Logotipo Tramassso" className="rounded-3xl border border-white/10"/><div className="min-w-0 flex-1"><p className="trm-kicker">Tramassso / En tu móvil</p><h1 className="mt-3 uppercase">Lleva el motor contigo.</h1><p className="mt-4 max-w-xl leading-7 text-zinc-300">Instala Tramassso como app web y accede directamente desde tu pantalla de inicio.</p></div></div><InstallInstructions/><div className="mt-8 flex flex-wrap gap-3"><Link className="trm-action-secondary" href="/garage">Garage</Link><Link className="trm-action-secondary" href="/events">Eventos</Link><Link className="trm-action-secondary" href="/mi-tramassso">Mi Tramassso</Link></div></main>;}

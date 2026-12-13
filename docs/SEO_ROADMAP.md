@@ -30,3 +30,8 @@ La migración editorial es idempotente para permitir aplicar el mismo DDL aditiv
 - Fichas con datos estructurados Car y BreadcrumbList, metadatos individualizados, proyectos relacionados y datos técnicos en tarjetas.
 - Carnet comunitario en /garage/mine: QR local del perfil público, sin datos personales privados ni autoridad de acceso. Mantiene carnets de clubes existentes.
 - No introduce migraciones. Pendiente historial de modificaciones estructurado y pruebas autenticadas en staging.
+
+## PWA instalable
+- Manifest, iconos PNG 180/192/512 derivados del logotipo original, acceso /instalar e instrucciones iOS/Android.
+- Service worker exclusivo de www.tramassso.com en producción: solo cachea el documento fijo sin conexión; no guarda HTML de usuarios, APIs, sesiones o datos personales. No envía notificaciones ni pide permisos.
+- Validar instalación física en iOS/Android, pantalla standalone, actualización de SW y desconexión. Notificaciones push requieren una fase separada con consentimiento, VAPID y gestión de suscripciones.

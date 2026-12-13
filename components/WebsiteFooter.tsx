@@ -44,6 +44,7 @@ export default async function WebsiteFooter() {
             <p className="trm-kicker">Tramassso</p>
             <div className="mt-5 grid gap-3 text-sm text-zinc-400">
               <Link href="/mi-tramassso" className="hover:text-white">Mi espacio</Link>
+              <Link href="/instalar" className="font-semibold text-orange-400 hover:text-orange-300">Instalar Tramassso</Link>
               <Link href="/partners" className="hover:text-white">Colaboradores</Link>
               <Link href="/anunciarse" className="hover:text-white">Patrocinios</Link>
               <Link href="/about" className="hover:text-white">Quiénes somos</Link>
