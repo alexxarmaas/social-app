@@ -1,3 +1,4 @@
+import {BONOA_PUBLIC_URL} from "@/app/lib/bonoa-link";
 import Link from "next/link";
 import TramasssoIcon from "@/components/ui/TramasssoIcon";
 import { getPublicStats } from "@/app/lib/tramassso-content";
@@ -46,6 +47,7 @@ export default async function WebsiteFooter() {
               <Link href="/mi-tramassso" className="hover:text-white">Mi espacio</Link>
               <Link href="/instalar" className="font-semibold text-orange-400 hover:text-orange-300">Instalar Tramassso</Link>
               <Link href="/partners" className="hover:text-white">Directorio profesional</Link>
+              <a href={BONOA_PUBLIC_URL} className="hover:text-white">Bonoa · Bonos y recompensas</a>
               <Link href="/anunciarse" className="hover:text-white">Patrocinios</Link>
               <Link href="/about" className="hover:text-white">Quiénes somos</Link>
               <Link href="/privacidad" className="hover:text-white">Privacidad y cookies</Link>

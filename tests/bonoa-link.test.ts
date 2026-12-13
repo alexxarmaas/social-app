@@ -1,0 +1,2 @@
+import {test} from "node:test";import assert from "node:assert/strict";import {BONOA_PUBLIC_URL} from "../app/lib/bonoa-link";
+test("Bonoa navigation uses the canonical HTTPS origin without user data",()=>{const url=new URL(BONOA_PUBLIC_URL);assert.equal(url.origin,"https://bonoa.tramassso.com");assert.equal(url.pathname,"/");assert.equal(url.search,"");assert.equal(url.hash,"");assert.equal(url.username,"");assert.equal(url.password,"");});

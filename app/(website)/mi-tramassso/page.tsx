@@ -1,3 +1,4 @@
+import BonoaLink from "@/components/partners/BonoaLink";
 import Link from "next/link";
 import TramasssoIcon from "@/components/ui/TramasssoIcon";
 import type { Metadata } from "next";
@@ -72,6 +73,8 @@ export default async function MyTramasssoPage() {
             <div><h2 className="mt-6 flex items-center gap-2 font-sans text-base font-black uppercase tracking-tight">{item.title}<TramasssoIcon name="arrow" frame={false} size="sm" className="text-orange-400" /></h2><p className="mt-2 text-xs text-zinc-500">{item.detail}</p></div>
           </Link>)}
         </section>
+
+        <BonoaLink />
 
         <section aria-labelledby="next-steps" className="mt-12 grid items-start gap-6 lg:grid-cols-[0.7fr_1.3fr]">
           <div className="rounded-3xl border border-orange-500/25 bg-orange-500/[0.06] p-7">
