@@ -1,3 +1,5 @@
+import {listPublicProjectHistory} from "@/app/lib/project-history-store";
+import ProjectHistoryTimeline from "@/components/garage/ProjectHistoryTimeline";
 import Image from "next/image";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
@@ -29,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CarDetailsPage({ params }: Props) {
   const { id } = await params;
-  const [car, session, photos] = await Promise.all([publicCar(id), getServerSession(authOptions), publicCarPhotos(id)]);
+  const [car, session, photos, history] = await Promise.all([publicCar(id), getServerSession(authOptions), publicCarPhotos(id),listPublicProjectHistory(id)]);
   if (!car) notFound();
   const image = safeCarImage(car.imageUrl);
   const mine = session?.user?.id === car.ownerId;
@@ -80,6 +82,7 @@ export default async function CarDetailsPage({ params }: Props) {
           {car.description ? <section className="rounded-3xl border border-white/10 p-6 sm:p-8"><h2 className="trm-display text-xl font-black uppercase">La historia</h2><p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-zinc-400">{car.description}</p></section> : null}
           {car.modifications ? <section className="rounded-3xl border border-white/10 p-6 sm:p-8"><h2 className="trm-display text-xl font-black uppercase">Modificaciones</h2><p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-zinc-400">{car.modifications}</p></section> : null}
         </div> : null}
+        {history.length||mine?<section className="mt-12 border-t border-white/10 pt-8" aria-labelledby="project-history"><p className="trm-kicker">Garage / Evolución</p><h2 id="project-history" className="trm-display mt-3 text-2xl uppercase">Historia del proyecto.</h2>{history.length?<ProjectHistoryTimeline entries={history}/>:<p className="mt-4 text-sm text-zinc-400">Todavía no has publicado entradas de evolución.</p>}{mine?<Link className="trm-action-secondary mt-6" href={"/garage/"+car.id+"/edit#history-editor"}>Gestionar historial</Link>:null}</section>:null}
         {related.length?<section className="mt-12 border-t border-white/10 pt-8"><h2 className="trm-display text-2xl uppercase">Más proyectos {car.make}</h2><div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map(item=><CarCard key={item.id} car={item}/>)}</div></section>:null}
         <div className="mt-8 flex flex-wrap gap-3"><Link className="trm-action-secondary" href="/revista/documentar-proyecto-coche-garage">Guía para documentar tu proyecto</Link><Link className="trm-action-secondary" href="/garage/new">Añadir mi coche</Link></div>
       </article>

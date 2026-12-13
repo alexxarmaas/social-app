@@ -98,6 +98,7 @@ model Car {
   ownerId String
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   photos CarPhoto[]
+  projectHistory CarProjectEntry[]
 }
 
 // Post model for user content
@@ -478,4 +479,21 @@ model EditorialEntry {
   updatedAt DateTime @updatedAt
 
   @@index([status, publishedAt])
+}
+
+
+// Private by default; only the owner can explicitly publish an entry.
+model CarProjectEntry {
+  id String @id @default(uuid())
+  carId String
+  car Car @relation(fields: [carId], references: [id], onDelete: Cascade)
+  occurredOn DateTime @db.Date
+  category String
+  title String
+  description String
+  isPublic Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([carId, isPublic, occurredOn])
 }
