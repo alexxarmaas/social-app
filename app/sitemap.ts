@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { listPublishedEditorialArticles } from "@/app/lib/editorial-store";
+import { islands, eventIslandCounts } from "@/app/lib/event-islands";
 import { metadataBase } from "@/app/lib/seo";
 import { prisma } from "@/app/lib/prisma";
 import { listPublicEvents, listPublicRoutes, listPublicPartners, listPastEvents } from "@/app/lib/tramassso-content";
@@ -33,6 +34,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (content.status === "fulfilled") {
     const [future, past, routes, partners] = content.value;
     if (past.events.some(event => event.gallery_urls.length > 0)) entries.push({ url: new URL("/galerias", metadataBase).toString() });
+    if (!future.error && !past.error) {
+      const islandCounts = eventIslandCounts([...future.events, ...past.events]);
+      for (const island of islands) if ((islandCounts[island.slug] ?? 0) >= 2) entries.push({ url: new URL("/events/islas/" + island.slug, metadataBase).toString() });
+    }
     const seen = new Set<string>();
     for (const event of [...future.events, ...past.events]) {
       if (seen.has(event.id)) continue;

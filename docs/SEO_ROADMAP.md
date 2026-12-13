@@ -20,3 +20,7 @@ Primera entrega: dominio canónico www, eliminación de canonical global, metada
 - Revista, portada y sitemap incorporan únicamente publicaciones con fecha alcanzada. Si la tabla no existe, la revista usa las guías originales y el gestor muestra una advertencia. No aplicar migración automáticamente desde Vercel.
 
 La migración editorial es idempotente para permitir aplicar el mismo DDL aditivo con el gestor autorizado de Supabase cuando no se disponga de un runner Prisma con credenciales de producción. El siguiente `prisma migrate deploy` podrá registrar la migración sin recrear la tabla ni perder contenido. No editar manualmente el historial `_prisma_migrations`. No usar este procedimiento si ya existe una tabla EditorialEntry con contrato diferente.
+
+## SEO geográfico y dependencias
+- Landings por isla basadas en los eventos reales del catálogo; URLs estables bajo /events/islas/. Solo se indexan y se incluyen en sitemap cuando hay al menos dos eventos y la consulta ha sido correcta. No se inventan fechas ni se clasifica por provincia ambigua. El futuro modelo de datos debería permitir seleccionar la isla explícitamente desde el gestor de eventos.
+- Auditoría npm de dependencias de ejecución, separada del lint y build; no se ejecuta npm audit fix --force. Revisar el resultado y corregir por paquete en una rama aislada.
