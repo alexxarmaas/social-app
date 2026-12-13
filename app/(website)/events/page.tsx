@@ -1,3 +1,4 @@
+import { groupEventsByMonth } from "@/app/lib/event-discovery";
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import Image from "next/image";
@@ -19,6 +20,7 @@ export const metadata: Metadata = buildPremiumMetadata({
 
 export default async function EventsFeedPage() {
   const [{ events, error }, { events: pastEvents }] = await Promise.all([listPublicEvents(), listPastEvents()]);
+  const months = groupEventsByMonth(events);
   const adSlot = getAdsenseSlot(process.env.NEXT_PUBLIC_ADSENSE_SLOT_EVENTS_1, TRAMASSSO_ADSENSE_SLOTS.events);
 
   return (
@@ -27,10 +29,15 @@ export default async function EventsFeedPage() {
         <span className="trm-pill"><TramasssoIcon name="events" frame={false} size="sm" /> Tramassso / Eventos</span>
         <h1 className="mt-5 font-sans text-[clamp(2.7rem,5.7vw,4.8rem)] font-black uppercase leading-[1.04] tracking-[-0.05em]">Eventos con carácter.</h1>
         <p className="mt-5 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base">
-          Quedadas, salidas y encuentros de motor. Nos vemos fuera de la pantalla.
+          Calendario de quedadas, concentraciones y encuentros de motor en Canarias. Descubre las próximas citas y revive los encuentros anteriores.
         </p>
+        <div className="mt-7 flex flex-wrap gap-3"><Link className="trm-action-secondary" href="#calendario">Próximas fechas</Link><Link className="trm-action-secondary" href="/galerias">Galerías de eventos</Link><Link className="trm-action-secondary" href="/revista/concentraciones-coches-canarias">Guía de concentraciones</Link></div>
+        {months.length > 0 ? <section aria-labelledby="calendar-title" className="trm-surface mt-9 p-5 sm:p-7">
+          <h2 id="calendar-title" className="font-sans text-2xl font-black uppercase">Calendario del motor</h2>
+          <div className="mt-5 grid gap-5 md:grid-cols-2">{months.map(month => <div key={month.key} className="min-w-0"><h3 className="trm-kicker mb-3">{month.label}</h3><ul className="divide-y divide-white/10">{month.events.map(event => <li key={event.id}><Link href={"/events/"+event.id} className="flex items-center gap-4 py-3 hover:text-orange-300"><time dateTime={event.date} className="shrink-0 rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-sm font-bold text-orange-300">{new Intl.DateTimeFormat("es-ES",{timeZone:"Atlantic/Canary",day:"numeric"}).format(new Date(event.date))}</time><span className="min-w-0"><span className="block font-bold">{event.title}</span><span className="block text-xs text-zinc-400">{event.location}</span></span></Link></li>)}</ul></div>)}</div>
+        </section> : null}
         {error ? <p role="alert" className="mt-8 text-sm text-red-300">No hemos podido cargar los eventos.</p> : null}
-        <div className="mt-11 flex items-center justify-between gap-4">
+        <div id="calendario" className="mt-11 flex scroll-mt-24 items-center justify-between gap-4">
           <p className="trm-kicker">Próximos eventos</p>
           <span className="text-xs text-zinc-500">{events.length} programados</span>
         </div>
@@ -104,7 +111,7 @@ export default async function EventsFeedPage() {
                   <h3 className="trm-card-title mt-4 text-xl">{event.title}</h3>
                   <p className="mt-3 text-sm leading-6 text-zinc-500">{event.location}</p>
                   <span className="mt-auto inline-flex items-center gap-2 pt-5 text-xs font-bold uppercase tracking-wider text-orange-400">
-                    Ver recuerdos <TramasssoIcon name="arrow" size="sm" frame={false} />
+                    {event.gallery_urls.length ? "Ver recuerdos · " + event.gallery_urls.length + " fotos" : "Ver evento"} <TramasssoIcon name="arrow" size="sm" frame={false} />
                   </span>
                 </Link>
               ))}
