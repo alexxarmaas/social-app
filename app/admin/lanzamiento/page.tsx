@@ -96,6 +96,8 @@ export default async function LaunchStatusPage() {
     ["Galerías de coches", flags.galleryEnabled],
     ["Push: configuración y tabla",pushReady],
     ["Estadísticas: configuración y tabla",sponsorReady],
+    ["Favoritos: configuración y tabla",process.env.COMMUNITY_FAVORITES_ENABLED==="true"&&protectedTable(tables,"CarFavorite")],
+    ["Votación: configuración y tabla",process.env.COMMUNITY_GARAGE_VOTING_ENABLED==="true"&&protectedTable(tables,"CarWeeklyVote")],
     ["Staging aislado comprobado",isolatedStaging],
   ] as const;
 
