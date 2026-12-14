@@ -20,7 +20,7 @@ export default function DiscoveryCard({ href, number, category, title, descripti
       </div>
       <div className="mt-8 flex min-w-0 flex-1 flex-col">
         <p className="trm-kicker">{category}</p>
-        <h3 className="trm-card-title mt-3 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.12]">
+        <h3 className="trm-card-title mt-3 text-[clamp(1.15rem,1.65vw,1.45rem)] leading-[1.12]">
           {title}
         </h3>
         <p className="mt-4 text-sm leading-6 text-zinc-400">{description}</p>

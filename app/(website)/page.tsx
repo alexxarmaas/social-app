@@ -1,6 +1,7 @@
 import { listPublishedEditorialArticles } from "@/app/lib/editorial-store";
 import { buildPremiumMetadata, metadataBase } from "@/app/lib/seo";
 import { serializeJsonLd } from "@/app/lib/json-ld";
+import { safeCarImage } from "@/app/lib/community";
 import Image from "next/image";
 import Link from "next/link";
 import { listPublicEvents, listPublicPartners, listPublicRoutes } from "@/app/lib/tramassso-content";
@@ -22,26 +23,27 @@ export default async function HomePage() {
     listPublicEvents(), listPublicRoutes(), listPublicPartners(), latestPublicCars(3), listPublishedEditorialArticles(), weeklyGarageSpotlight(),
   ]);
   const nextEvent = events[0] || null;
+  const cover = nextEvent?.cover_image_url || (!nextEvent && safeCarImage(spotlight?.imageUrl));
   const featuredRoute = routes.find((item) => item.coordinates && item.coordinates.length > 1) || routes[0] || null;
   const featuredPartner = partners.find((item) => item.is_featured) || partners[0] || null;
   const garageSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_GARAGE?.trim() ?? "";
   const registrationOpen = communityRegistrationReady();
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#08090a] text-white">
+    <main className="home-page min-h-screen overflow-hidden bg-[#08090a] text-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": metadataBase.toString() + "#organization", name: "Tramassso", url: metadataBase.toString(), sameAs: ["https://www.instagram.com/tramassso_/"] }, { "@type": "WebSite", "@id": metadataBase.toString() + "#website", name: "Tramassso", url: metadataBase.toString(), inLanguage: "es", publisher: { "@id": metadataBase.toString() + "#organization" } }] }) }} />
       <section className="relative isolate overflow-hidden border-b border-white/10">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_32%,rgba(255,106,0,0.11),transparent_48%),linear-gradient(180deg,#0c0c0e,#08090a)]" />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-14 sm:px-5 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-8 lg:py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pb-10 pt-8 sm:px-5 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-8 lg:py-16">
           <div className="min-w-0">
             <span className="trm-pill"><span className="h-1.5 w-1.5 rounded-full bg-orange-400" /> Nacido en Gran Canaria</span>
-            <h1 className="mt-7 max-w-3xl text-balance font-sans text-[clamp(3rem,6.5vw,6.2rem)] font-black uppercase leading-[0.99] tracking-[-0.065em]">
+            <h1 className="home-title mt-5 uppercase">
               Tu coche.<br /><span className="text-orange-500">Tu historia.</span><br />Tu gente.
             </h1>
-            <p className="mt-7 max-w-lg text-base leading-8 text-zinc-400 sm:text-lg">
-              La comunidad del motor nacida en Gran Canaria. Comparte tu proyecto, descubre coches reales, encuentra rutas y participa en concentraciones y quedadas en Canarias.
+            <p className="mt-5 max-w-lg text-base leading-7 text-zinc-300">
+              Comparte tu proyecto, descubre otros coches y encuentra tu próxima quedada en Canarias.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="hero-actions mt-6 flex flex-wrap gap-3">
               <Link href={registrationOpen ? "/register" : "/empezar"} className="trm-action">
                 {registrationOpen ? "Unirme gratis" : "Conoce Tramassso"}
                 <TramasssoIcon name="arrow" size="sm" frame={false} />
@@ -51,22 +53,14 @@ export default async function HomePage() {
                 Explorar Garage
               </Link>
             </div>
-            <div className="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6">
-              {["Comunidad gratuita", "Proyectos reales", "Motor sin etiquetas"].map((item) => (
-                <span key={item} className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.075em] text-zinc-500">
-                  <TramasssoIcon name="check" frame={false} size="sm" className="text-orange-500" />
-                  {item}
-                </span>
-              ))}
-            </div>
           </div>
 
           <div className="relative min-w-0">
             <div aria-hidden="true" className="pointer-events-none absolute -inset-3 rounded-[2rem] border border-orange-500/10" />
             <Link href={nextEvent ? "/events/" + nextEvent.id : "/events"}
-              className="group relative flex min-h-[490px] flex-col justify-between overflow-hidden rounded-[1.8rem] border border-white/15 bg-[#151517] shadow-[0_32px_80px_rgba(0,0,0,.38)] transition-colors hover:border-orange-500/55 sm:min-h-[550px]">
-              {nextEvent?.cover_image_url ? (
-                <Image src={nextEvent.cover_image_url} alt={nextEvent.title} fill priority
+              className="group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[1.8rem] border border-white/15 bg-[#151517] shadow-[0_32px_80px_rgba(0,0,0,.38)] transition-colors hover:border-orange-500/55 sm:min-h-[370px] lg:min-h-[420px]">
+              {cover ? (
+                <Image src={cover} alt={nextEvent?.title ?? ""} fill priority
                   sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover opacity-70 transition-transform duration-700 group-hover:scale-[1.035]" />
               ) : (
                 <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_70%_32%,rgba(255,106,0,.2),transparent_39%),repeating-linear-gradient(135deg,transparent_0,transparent_34px,rgba(255,255,255,.018)_35px,transparent_36px),linear-gradient(145deg,#281b16,#09090b_78%)]" />
@@ -76,21 +70,21 @@ export default async function HomePage() {
                 <span className="trm-pill border-white/20 bg-black/55 text-zinc-200">{nextEvent ? "Próxima quedada" : "Agenda del club"}</span>
                 <TramasssoIcon name="events" size="lg" className="border-white/20 bg-black/50 text-orange-300" />
               </div>
-              {!nextEvent?.cover_image_url ? (
+              {!cover ? (
                 <div aria-hidden="true" className="relative flex flex-1 items-center justify-center">
                   <span className="font-aeroblade text-7xl text-white/[0.07] sm:text-8xl">TRM.</span>
                 </div>
               ) : <div className="flex-1" />}
-              <div className="relative p-6 pt-20 sm:p-8 sm:pt-28">
+              <div className="relative p-5 pt-10 sm:p-7 sm:pt-14">
                 <span className="trm-kicker">{nextEvent ? new Date(nextEvent.date).toLocaleDateString("es-ES", { timeZone: "Atlantic/Canary", day: "numeric", month: "long", year: "numeric" }) : "La próxima historia empieza aquí"}</span>
-                <h2 className="trm-card-title mt-3 text-3xl leading-[1.12] sm:text-[2.6rem]">
+                <h2 className="agenda-title trm-card-title mt-3">
                   {nextEvent?.title || "Nos vemos en la carretera."}
                 </h2>
                 <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-zinc-300">
                   <TramasssoIcon name="location" frame={false} size="sm" className="mt-0.5 text-orange-400" />
                   {nextEvent?.location || "Gran Canaria"}
                 </p>
-                <span className="mt-6 inline-flex items-center gap-2 border-t border-white/20 pt-5 text-xs font-black uppercase tracking-wider text-white">
+                <span className="mt-4 inline-flex items-center gap-2 border-t border-white/20 pt-5 text-xs font-black uppercase tracking-wider text-white">
                   {nextEvent ? "Ver encuentro" : "Ver calendario"} <TramasssoIcon name="arrow" frame={false} size="sm" className="text-orange-400" />
                 </span>
               </div>
