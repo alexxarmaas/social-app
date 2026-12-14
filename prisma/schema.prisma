@@ -37,6 +37,8 @@ model User {
   clubMemberships     ClubMember[]
   eventsAttending     EventAttendee[]
   marketplaceListings MarketplaceListing[]
+  marketplaceInquiries MarketplaceInquiry[]
+  marketplaceReports MarketplaceReport[]
   ownedStores         Store[]
   createdEvents       Event[] @relation("EventCreator")
 
@@ -300,7 +302,10 @@ model MarketplaceListing {
   condition   String // "new", "used", "refurbished"
   imageUrls   String? // JSON array of image URLs
   location    String?
-  status      String   @default("active") // "active", "sold", "pending"
+  status      String   @default("active") // "active", "sold", "pending", "hidden"
+  marketplacePilot Boolean @default(false)
+  inquiries MarketplaceInquiry[]
+  reports MarketplaceReport[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -309,6 +314,7 @@ model MarketplaceListing {
 
   storeId String?
   store   Store?  @relation(fields: [storeId], references: [id], onDelete: SetNull)
+  @@index([marketplacePilot,status,createdAt])
 }
 
 // Store model for marketplace stores
@@ -510,6 +516,20 @@ model SponsorMetricDaily {
   @@index([day])
 }
 
+model MarketplaceInquiry {
+ id String @id @default(uuid())
+ listingId String
+ listing MarketplaceListing @relation(fields:[listingId], references:[id], onDelete:Cascade)
+ buyerId String
+ buyer User @relation(fields:[buyerId], references:[id], onDelete:Cascade)
+ message String
+ reply String?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([listingId,buyerId])
+ @@index([buyerId,createdAt])
+}
+
 model CarFavorite {
   userId String
   carId String
@@ -519,4 +539,19 @@ model CarFavorite {
   @@id([userId,carId])
   @@index([userId,createdAt,carId])
   @@index([carId])
+}
+
+model MarketplaceReport {
+  id         String @id @default(uuid())
+  listingId  String
+  reporterId String
+  reason     String
+  createdAt  DateTime @default(now())
+  resolvedAt DateTime?
+  listing    MarketplaceListing @relation(fields:[listingId], references:[id], onDelete:Cascade)
+  reporter   User @relation(fields:[reporterId], references:[id], onDelete:Cascade)
+
+  @@unique([listingId, reporterId])
+  @@index([resolvedAt, createdAt])
+  @@index([reporterId])
 }
