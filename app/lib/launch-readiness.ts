@@ -42,3 +42,23 @@ export function evaluateLaunch(signals: LaunchSignals): LaunchFinding[] {
     warn("community-off", "El feed social o las galerías todavía están desactivados.");
   return findings;
 }
+
+export const privateLaunchTables=["User","Car","Post","Comment","Like","Notification","Club","ClubMember","Event","EventAttendee","MarketplaceListing","Store","Follow","Conversation","Message","ClubMessage","EventPhoto","_ConversationParticipants","PushSubscription","Route","Stop","RecceMindStage","AccountToken","CommunityRateLimit","CarPhoto","PostReport","EditorialEntry","CarProjectEntry","SponsorMetricDaily","BonoaSsoCode"] as const;
+export type PrivateTableAudit={name:string;exists:boolean;rls:boolean;publicAccess:boolean};
+export type ExtendedLaunchSignals={tables:PrivateTableAudit[]|null;registrationFlag:boolean;registrationReady:boolean;pushFlag:boolean;pushReady:boolean;sponsorFlag:boolean;sponsorReady:boolean;unfinishedMigrations:number|null;isolatedStaging:boolean};
+export function evaluateExtendedLaunch(s:ExtendedLaunchSignals):LaunchFinding[]{
+ const findings:LaunchFinding[]=[];
+ const add=(id:string,severity:LaunchFinding["severity"],detail:string)=>findings.push({id,severity,detail});
+ if(!s.tables)add("private-audit","blocker","No se pudo verificar el aislamiento de las tablas privadas.");
+ else for(const t of s.tables){
+  if(t.exists&&(!t.rls||t.publicAccess))add("private-"+t.name,"blocker","Revisar RLS y privilegios directos de "+t.name+".");
+  if(!t.exists&&["EditorialEntry","CarProjectEntry","PushSubscription","SponsorMetricDaily"].includes(t.name))add("missing-"+t.name,t.name==="SponsorMetricDaily"&&!s.sponsorFlag?"warning":"blocker","Falta la tabla "+t.name+".");
+ }
+ if(s.unfinishedMigrations===null)add("migration-audit","warning","No se pudo comprobar el historial de migraciones pendientes.");
+ else if(s.unfinishedMigrations>0)add("migration-failed","blocker","Hay migraciones Prisma iniciadas y no finalizadas.");
+ if(s.registrationFlag&&!s.registrationReady)add("registration-config","blocker","Registro habilitado sin toda la configuración de seguridad, verificación y correo.");
+ if(!s.pushReady)add("push-config",s.pushFlag?"blocker":"warning",s.pushFlag?"Push habilitado sin claves VAPID válidas o tabla protegida.":"Push aún no habilitado; falta validar el piloto en dispositivos.");
+ if(!s.sponsorReady)add("sponsor-config",s.sponsorFlag?"blocker":"warning",s.sponsorFlag?"Medición habilitada sin tabla protegida.":"Medición de patrocinadores desactivada o pendiente de migración.");
+ if(!s.isolatedStaging)add("staging","warning","No hay aislamiento de staging demostrado en este entorno. No ejecutar pruebas de escritura en producción.");
+ return findings;
+}
