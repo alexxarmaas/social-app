@@ -322,6 +322,11 @@ model MarketplaceListing {
 
 // Store model for marketplace stores
 model Store {
+  partnerId String? @unique @db.Uuid
+  phone String?
+  website String?
+  instagram String?
+  products BusinessProduct[]
   id          String   @id @default(uuid())
   name        String   @unique
   description String?
@@ -570,4 +575,22 @@ model MarketplaceReport {
   @@unique([listingId, reporterId])
   @@index([resolvedAt, createdAt])
   @@index([reporterId])
+}
+
+model BusinessProduct {
+  id String @id @default(uuid())
+  storeId String
+  store Store @relation(fields:[storeId],references:[id],onDelete:Cascade)
+  kind String
+  title String
+  description String
+  category String
+  brand String
+  image String
+  cents Int?
+  availability String
+  visible Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([storeId,updatedAt])
 }

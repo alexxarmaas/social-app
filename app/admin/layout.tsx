@@ -33,6 +33,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <Link href="/admin" className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 transition hover:border-white/30 hover:text-white">Resumen</Link>
           <Link href="/events" className="rounded-2xl border border-zinc-800 px-4 py-3 transition hover:border-white/20 hover:bg-white/[0.03] hover:text-white">Eventos publicos</Link>
           <Link href="/admin/lanzamiento" className="rounded-2xl border border-orange-500/35 px-4 py-3 text-orange-400 hover:border-orange-500">Estado de lanzamiento</Link>
+          <Link href="/admin/empresas" className="rounded-2xl border border-orange-500/30 px-4 py-3 text-orange-400">Empresas</Link>
           <Link href="/admin/mercadillo" className="rounded-2xl border border-orange-500/30 px-4 py-3 text-orange-400 hover:border-orange-500">Moderación mercadillo</Link>
           <Link href="/admin/patrocinadores" className="rounded-2xl border border-orange-500/30 px-4 py-3 text-orange-400 hover:border-orange-500">Estadísticas de colaboradores</Link>
           <Link href="/admin/revista" className="rounded-2xl border border-orange-500/30 px-4 py-3 text-orange-400 hover:border-orange-500">Revista editorial</Link>

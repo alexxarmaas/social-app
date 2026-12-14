@@ -64,6 +64,7 @@ export default async function MyTramasssoPage() {
         <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
           <div>
             <h1 className="font-sans text-[clamp(2.65rem,5.6vw,4.5rem)] font-black uppercase leading-[1.05] tracking-[-0.05em]">Tu sitio en el motor.</h1>
+            <Link href="/empresa" className="trm-action-secondary mt-4">Mi empresa</Link>
             <p className="mt-5 text-sm leading-7 text-zinc-400">Hola, @{member.username}. Tus coches, planes y comunidad en un solo lugar.</p>
           </div>
           <Link href={"/members/" + encodeURIComponent(member.username)}
