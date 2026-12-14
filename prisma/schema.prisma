@@ -33,10 +33,12 @@ model User {
   comments            Comment[]
   likes               Like[]
   cars                Car[]
+  favoriteCars        CarFavorite[]
   clubMemberships     ClubMember[]
   eventsAttending     EventAttendee[]
   marketplaceListings MarketplaceListing[]
   marketplaceInquiries MarketplaceInquiry[]
+  marketplaceReports MarketplaceReport[]
   ownedStores         Store[]
   createdEvents       Event[] @relation("EventCreator")
 
@@ -100,6 +102,7 @@ model Car {
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   photos CarPhoto[]
   projectHistory CarProjectEntry[]
+  favorites CarFavorite[]
 }
 
 // Post model for user content
@@ -302,6 +305,7 @@ model MarketplaceListing {
   status      String   @default("active") // "active", "sold", "pending", "hidden"
   marketplacePilot Boolean @default(false)
   inquiries MarketplaceInquiry[]
+  reports MarketplaceReport[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -524,4 +528,30 @@ model MarketplaceInquiry {
  updatedAt DateTime @updatedAt
  @@unique([listingId,buyerId])
  @@index([buyerId,createdAt])
+}
+
+model CarFavorite {
+  userId String
+  carId String
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  car Car @relation(fields:[carId],references:[id],onDelete:Cascade)
+  @@id([userId,carId])
+  @@index([userId,createdAt,carId])
+  @@index([carId])
+}
+
+model MarketplaceReport {
+  id         String @id @default(uuid())
+  listingId  String
+  reporterId String
+  reason     String
+  createdAt  DateTime @default(now())
+  resolvedAt DateTime?
+  listing    MarketplaceListing @relation(fields:[listingId], references:[id], onDelete:Cascade)
+  reporter   User @relation(fields:[reporterId], references:[id], onDelete:Cascade)
+
+  @@unique([listingId, reporterId])
+  @@index([resolvedAt, createdAt])
+  @@index([reporterId])
 }

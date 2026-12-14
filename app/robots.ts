@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: [
         "/admin", "/api", "/acceso-interno-tramassso", "/account",
-        "/garage/mine", "/garage/new", "/login", "/register",
+        "/garage/mine", "/garage/new", "/garage/favoritos", "/login", "/register",
         "/my-events", "/entry", "/tickets", "/verify-email",
         "/forgot-password", "/reset-password", "/notifications", "/mi-tramassso",
         "/reccemind", "/acceso-reccemind", "/clubs/new", "/mercadillo/nuevo", "/mercadillo/mis-anuncios",

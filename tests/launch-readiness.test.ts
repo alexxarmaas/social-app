@@ -27,3 +27,9 @@ test("disabled optional features are warnings", () => {
 test("all green returns no automatic findings", () => {
   assert.deepEqual(evaluateLaunch(green), []);
 });
+
+import {evaluateExtendedLaunch,type ExtendedLaunchSignals} from "../app/lib/launch-readiness";
+const extended:ExtendedLaunchSignals={tables:[{name:"PushSubscription",exists:true,rls:true,publicAccess:false},{name:"SponsorMetricDaily",exists:false,rls:false,publicAccess:false}],registrationFlag:true,registrationReady:true,pushFlag:false,pushReady:false,sponsorFlag:false,sponsorReady:false,unfinishedMigrations:0,isolatedStaging:false};
+test("disabled sponsor metrics are not a release blocker, enabled missing schema is",()=>{assert.equal(evaluateExtendedLaunch(extended).some(f=>f.severity==="blocker"),false);assert.equal(evaluateExtendedLaunch({...extended,sponsorFlag:true}).some(f=>f.id==="missing-SponsorMetricDaily"&&f.severity==="blocker"),true);});
+test("private permissions and incomplete migration block release",()=>{const result=evaluateExtendedLaunch({...extended,tables:[{name:"User",exists:true,rls:false,publicAccess:true}],unfinishedMigrations:1});assert.ok(result.some(f=>f.id==="private-User"&&f.severity==="blocker"));assert.ok(result.some(f=>f.id==="migration-failed"&&f.severity==="blocker"));});
+test("invalid enabled registration and push are blocking",()=>{const result=evaluateExtendedLaunch({...extended,registrationReady:false,pushFlag:true});assert.ok(result.some(f=>f.id==="registration-config"&&f.severity==="blocker"));assert.ok(result.some(f=>f.id==="push-config"&&f.severity==="blocker"));});
