@@ -121,7 +121,7 @@ export function MarketMessage({
     </form>
   );
 }
-export function MarketCreate() {
+export function MarketCreate({ photosEnabled }: { photosEnabled: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false),
     [uploading, setUploading] = useState(false),
@@ -134,30 +134,22 @@ export function MarketCreate() {
       !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(
         file.type,
       ) ||
-      file.size > 10 * 1024 * 1024
+      file.size > 4 * 1024 * 1024
     ) {
-      setError("Selecciona una imagen de hasta 10 MB.");
+      setError("Selecciona una imagen de hasta 4 MB.");
       return;
     }
     setUploading(true);
     setError("");
     try {
-      const r = await fetch("/api/marketplace/upload", { method: "POST" });
-      const s = await r.json();
-      if (!r.ok) throw Error(s.error);
-      const data = new FormData();
-      data.append("file", file);
-      data.append("api_key", s.apiKey);
-      data.append("signature", s.signature);
-      for (const [k, v] of Object.entries(s.params)) data.append(k, String(v));
-      const res = await fetch(
-        "https://api.cloudinary.com/v1_1/" + s.cloudName + "/image/upload",
-        { method: "POST", body: data },
-      );
-      const result = await res.json();
-      if (!res.ok || !result.secure_url)
-        throw Error("No se pudo subir la foto.");
-      setImageUrl(result.secure_url);
+      const response = await fetch("/api/marketplace/upload", {
+        method: "POST",
+        body: file,
+      });
+      const result = await response.json();
+      if (!response.ok || !result.url)
+        throw Error(result.error || "No se pudo guardar la foto.");
+      setImageUrl(result.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error");
     } finally {
@@ -257,16 +249,23 @@ export function MarketCreate() {
           </select>
         </label>
       </div>
-      <label className="block text-sm">
-        Fotografía opcional
-        <input
-          className={field}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif"
-          disabled={uploading || busy}
-          onChange={upload}
-        />
-      </label>
+      {photosEnabled ? (
+        <label className="block text-sm">
+          Fotografía opcional · Hasta 4 MB
+          <input
+            className={field}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            disabled={uploading || busy}
+            onChange={upload}
+          />
+        </label>
+      ) : (
+        <p className="text-sm text-zinc-400">
+          Por ahora los anuncios son de texto. Incluye las medidas y la
+          compatibilidad en la descripción.
+        </p>
+      )}
       {imageUrl ? (
         <p className="text-sm text-orange-300">
           Foto subida.{" "}

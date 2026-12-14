@@ -43,7 +43,7 @@ export function evaluateLaunch(signals: LaunchSignals): LaunchFinding[] {
   return findings;
 }
 
-export const privateLaunchTables=["User","Car","Post","Comment","Like","Notification","Club","ClubMember","Event","EventAttendee","MarketplaceListing","Store","Follow","Conversation","Message","ClubMessage","EventPhoto","_ConversationParticipants","PushSubscription","Route","Stop","RecceMindStage","AccountToken","CommunityRateLimit","CarPhoto","PostReport","EditorialEntry","CarProjectEntry","SponsorMetricDaily","BonoaSsoCode","MarketplaceInquiry","MarketplaceReport","CarFavorite"] as const;
+export const privateLaunchTables=["User","Car","Post","Comment","Like","Notification","Club","ClubMember","Event","EventAttendee","MarketplaceListing","Store","Follow","Conversation","Message","ClubMessage","EventPhoto","_ConversationParticipants","PushSubscription","Route","Stop","RecceMindStage","AccountToken","CommunityRateLimit","CarPhoto","PostReport","EditorialEntry","CarProjectEntry","SponsorMetricDaily","BonoaSsoCode","MarketplaceInquiry","MarketplaceReport","CarFavorite","CarWeeklyVote"] as const;
 export type PrivateTableAudit={name:string;exists:boolean;rls:boolean;publicAccess:boolean};
 export type ExtendedLaunchSignals={tables:PrivateTableAudit[]|null;registrationFlag:boolean;registrationReady:boolean;pushFlag:boolean;pushReady:boolean;sponsorFlag:boolean;sponsorReady:boolean;unfinishedMigrations:number|null;isolatedStaging:boolean};
 export function evaluateExtendedLaunch(s:ExtendedLaunchSignals):LaunchFinding[]{
@@ -61,4 +61,30 @@ export function evaluateExtendedLaunch(s:ExtendedLaunchSignals):LaunchFinding[]{
  if(!s.sponsorReady)add("sponsor-config",s.sponsorFlag?"blocker":"warning",s.sponsorFlag?"Medición habilitada sin tabla protegida.":"Medición de patrocinadores desactivada o pendiente de migración.");
  if(!s.isolatedStaging)add("staging","warning","No hay aislamiento de staging demostrado en este entorno. No ejecutar pruebas de escritura en producción.");
  return findings;
+}
+
+export const releaseMigrations=[
+ {name:"20261213195000_editorial_entries",table:"EditorialEntry"},
+ {name:"20261213202500_car_project_history",table:"CarProjectEntry"},
+ {name:"20261213205500_sponsor_metrics",table:"SponsorMetricDaily"},
+ {name:"20261213210500_marketplace_pilot",table:"MarketplaceInquiry"},
+ {name:"20261214081000_car_favorites",table:"CarFavorite"},
+ {name:"20261214082500_car_weekly_votes",table:"CarWeeklyVote"},
+ {name:"20261214084000_marketplace_reports",table:"MarketplaceReport"}
+] as const;
+export type MigrationInventoryState="recorded"|"pending"|"unrecorded"|"missing-table"|"unknown";
+export function migrationInventory(tables:PrivateTableAudit[]|null,applied:string[]|null){
+ return releaseMigrations.map(m=>{
+ const table=tables?.find(t=>t.name===m.table);
+ const state:MigrationInventoryState=!table||!applied?"unknown":applied.includes(m.name)?(table.exists?"recorded":"missing-table"):(table.exists?"unrecorded":"pending");
+ return {...m,state};
+ });
+}
+export function migrationInventoryFindings(inventory:ReturnType<typeof migrationInventory>,enabledTables:readonly string[]):LaunchFinding[]{
+ return inventory.flatMap((m):LaunchFinding[]=>{
+ if(m.state==="recorded")return [];
+ const blocker=m.state==="unrecorded"||m.state==="missing-table"||m.state==="unknown"||enabledTables.includes(m.table);
+ const detail=m.state==="unrecorded"?"Tabla existente sin migración registrada; comprobar equivalencia del esquema antes de conciliar.":m.state==="missing-table"?"Migración registrada, tabla ausente; investigar divergencia.":m.state==="pending"?"Migración pendiente; no habilitar el módulo hasta aplicarla.":"No se pudo verificar el historial.";
+ return [{id:"migration-"+m.table,severity:blocker?"blocker":"warning",detail:m.table+": "+detail}];
+ });
 }

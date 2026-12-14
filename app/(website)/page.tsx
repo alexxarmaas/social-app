@@ -73,7 +73,7 @@ export default async function HomePage() {
               )}
               <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
               <div className="relative flex items-center justify-between gap-3 p-6 sm:p-8">
-                <span className="trm-pill border-white/20 bg-black/55 text-zinc-200">Próxima quedada</span>
+                <span className="trm-pill border-white/20 bg-black/55 text-zinc-200">{nextEvent ? "Próxima quedada" : "Agenda del club"}</span>
                 <TramasssoIcon name="events" size="lg" className="border-white/20 bg-black/50 text-orange-300" />
               </div>
               {!nextEvent?.cover_image_url ? (
@@ -91,7 +91,7 @@ export default async function HomePage() {
                   {nextEvent?.location || "Gran Canaria"}
                 </p>
                 <span className="mt-6 inline-flex items-center gap-2 border-t border-white/20 pt-5 text-xs font-black uppercase tracking-wider text-white">
-                  Ver encuentro <TramasssoIcon name="arrow" frame={false} size="sm" className="text-orange-400" />
+                  {nextEvent ? "Ver encuentro" : "Ver calendario"} <TramasssoIcon name="arrow" frame={false} size="sm" className="text-orange-400" />
                 </span>
               </div>
             </Link>

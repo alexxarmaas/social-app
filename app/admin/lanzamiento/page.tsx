@@ -4,13 +4,13 @@ import {communityRegistrationReady} from "@/app/lib/community-security";
 import {pushConfig} from "@/app/lib/push-config";
 import {sponsorMetricsEnabled} from "@/app/lib/sponsor-metrics-config";
 import {isIsolatedStagingReady} from "@/app/lib/staging-guard";
-import {inspectPrivateTables,countUnfinishedMigrations,protectedTable} from "@/app/lib/launch-inspection";
+import {inspectPrivateTables,countUnfinishedMigrations,protectedTable,listAppliedMigrationNames} from "@/app/lib/launch-inspection";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/app/lib/prisma";
 import { getCurrentAdminSession } from "@/app/lib/admin-auth";
 import { createSupabaseServiceClient } from "@/app/lib/supabase";
-import { evaluateLaunch, evaluateExtendedLaunch, type LaunchSignals } from "@/app/lib/launch-readiness";
+import { evaluateLaunch, evaluateExtendedLaunch, migrationInventory,migrationInventoryFindings,type LaunchSignals } from "@/app/lib/launch-readiness";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Estado de lanzamiento", robots: { index: false, follow: false } };
@@ -62,7 +62,7 @@ export default async function LaunchStatusPage() {
     socialEnabled: process.env.COMMUNITY_SOCIAL_ENABLED === "true",
     galleryEnabled: process.env.COMMUNITY_GALLERY_ENABLED === "true",
   };
-  const [schema, users, cars, clubs, pending, registrations, tables, unfinishedMigrations] = await Promise.all([
+  const [schema, users, cars, clubs, pending, registrations, tables, unfinishedMigrations, appliedMigrations] = await Promise.all([
     inspectSchema(),
     safeCount("accounts", () => prisma.user.count()),
     safeCount("cars", () => prisma.car.count()),
@@ -75,14 +75,18 @@ export default async function LaunchStatusPage() {
         return response.error ? null : response.count;
       } catch (error) { console.error("Registration count unavailable", error); return null; }
     })(),
-    inspectPrivateTables(),countUnfinishedMigrations(),
+    inspectPrivateTables(),countUnfinishedMigrations(),listAppliedMigrationNames(),
   ]);
   const pushFlag=process.env.TRAMASSSO_PUSH_ENABLED==='true',sponsorFlag=process.env.TRAMASSSO_SPONSOR_METRICS_ENABLED==='true';
   const pushReady=Boolean(pushConfig())&&protectedTable(tables,'PushSubscription');
   const sponsorReady=sponsorMetricsEnabled()&&protectedTable(tables,'SponsorMetricDaily');
   const registrationReady=communityRegistrationReady();
   const isolatedStaging=isIsolatedStagingReady(process.env);
-  const findings = [...(schema?evaluateLaunch({...schema,...flags}):[]),...evaluateExtendedLaunch({tables,registrationFlag:flags.registrationEnabled,registrationReady,pushFlag,pushReady,sponsorFlag,sponsorReady,unfinishedMigrations,isolatedStaging})];
+  const inventory=migrationInventory(tables,appliedMigrations);
+  const marketFlag=process.env.TRAMASSSO_MARKETPLACE_ENABLED==="true";
+  const marketTables=["MarketplaceListing","MarketplaceInquiry","MarketplaceReport"];
+  const enabledTables=['EditorialEntry','CarProjectEntry',...(marketFlag?marketTables:[]),...(sponsorFlag?['SponsorMetricDaily']:[]),...(process.env.COMMUNITY_FAVORITES_ENABLED==='true'?['CarFavorite']:[]),...(process.env.COMMUNITY_GARAGE_VOTING_ENABLED==='true'?['CarWeeklyVote']:[])];
+  const findings = [...migrationInventoryFindings(inventory,enabledTables),...(schema?evaluateLaunch({...schema,...flags}):[]),...evaluateExtendedLaunch({tables,registrationFlag:flags.registrationEnabled,registrationReady,pushFlag,pushReady,sponsorFlag,sponsorReady,unfinishedMigrations,isolatedStaging})];
   const blockers = findings.filter(f => f.severity === "blocker");
   const numbers = [
     ["Cuentas", users], ["Coches", cars], ["Clubes", clubs],
@@ -96,6 +100,10 @@ export default async function LaunchStatusPage() {
     ["Galerías de coches", flags.galleryEnabled],
     ["Push: configuración y tabla",pushReady],
     ["Estadísticas: configuración y tabla",sponsorReady],
+    ["Favoritos: configuración y tabla",process.env.COMMUNITY_FAVORITES_ENABLED==="true"&&protectedTable(tables,"CarFavorite")],
+    ["Votación: configuración y tabla",process.env.COMMUNITY_GARAGE_VOTING_ENABLED==="true"&&protectedTable(tables,"CarWeeklyVote")],
+    ["Mercadillo y moderación",marketFlag&&marketTables.every(t=>protectedTable(tables,t))],
+    ["Fotos del mercadillo configuradas",Boolean(process.env.CLOUDINARY_API_KEY&&process.env.CLOUDINARY_API_SECRET&&(process.env.CLOUDINARY_CLOUD_NAME||process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME))],
     ["Staging aislado comprobado",isolatedStaging],
   ] as const;
 
@@ -137,6 +145,7 @@ export default async function LaunchStatusPage() {
       </section>
 
       <section className="rounded-3xl border border-white/10 p-6 sm:p-8"><h2 className="font-aeroblade text-xl uppercase">Aislamiento de datos.</h2><p className="mt-3 text-sm text-zinc-400">Verificación de existencia, RLS y privilegios directos de anon y authenticated. No se muestran registros ni credenciales.</p>{tables?<div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{tables.map(t=><div key={t.name} className="rounded-xl border border-white/10 p-3 text-sm"><span className="break-all font-bold">{t.name}</span><p className={"mt-1 text-xs "+(t.exists&&t.rls&&!t.publicAccess?"text-emerald-300":"text-amber-300")}>{!t.exists?"No existe":t.rls&&!t.publicAccess?"RLS activo · acceso público bloqueado":"Revisar permisos"}</p></div>)}</div>:<p className="mt-4 text-amber-300">Auditoría no disponible.</p>}<p className="mt-4 text-xs text-zinc-400">Migraciones no finalizadas: {unfinishedMigrations??"No verificable"}. No sustituye una prueba de restauración.</p></section>
+      <section className="rounded-3xl border border-white/10 p-6 sm:p-8"><h2 className="font-aeroblade text-xl uppercase">Historial de migraciones.</h2><p className="mt-3 text-sm text-zinc-400">Contraste de existencia de tablas con registros finalizados de Prisma. No verifica equivalencia completa de columnas o restricciones.</p><div className="mt-5 grid gap-3">{inventory.map(m=><div key={m.name} className="rounded-xl border border-white/10 p-4"><p className="font-bold">{m.table}</p><p className="mt-1 break-all text-xs text-zinc-500">{m.name}</p><p className={"mt-2 text-sm "+(m.state==="recorded"?"text-emerald-300":"text-amber-300")}>{({recorded:"Registrada y tabla presente",pending:"Pendiente de aplicar",unrecorded:"Tabla existente sin registro Prisma","missing-table":"Registrada pero tabla ausente",unknown:"No verificable"})[m.state]}</p></div>)}</div></section>
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl border border-white/10 p-7">
           <h2 className="text-xl font-black uppercase">Funciones habilitadas</h2>

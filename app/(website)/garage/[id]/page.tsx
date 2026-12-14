@@ -1,3 +1,5 @@
+import WeeklyVote from "@/components/garage/WeeklyVote";
+import {garageVotingEnabled,garageVoteStatus} from "@/app/lib/garage-voting-store";
 import FavoriteButton from "@/components/garage/FavoriteButton";
 import {favoritesEnabled,savedCarStatus} from "@/app/lib/favorite-store";
 import {listPublicProjectHistory} from "@/app/lib/project-history-store";
@@ -37,6 +39,7 @@ export default async function CarDetailsPage({ params }: Props) {
   if (!car) notFound();
   const image = safeCarImage(car.imageUrl);
   const mine = session?.user?.id === car.ownerId;
+  const vote=garageVotingEnabled()&&image?await garageVoteStatus(car.id,session?.user?.id):null;
   const related=await relatedPublicCars(car.id,car.make);
   const favorite=favoritesEnabled()?(session?.user?.id?await savedCarStatus(session.user.id,car.id):{ready:true,saved:false}):null;
   const title=car.make+" "+car.model;
@@ -70,6 +73,7 @@ export default async function CarDetailsPage({ params }: Props) {
             </div>
           </div>
         </div>
+        {vote?.ready?<WeeklyVote key={car.id+vote.week} carId={car.id} week={vote.week} initialCount={vote.count} initialSelected={vote.selected} initialHasVote={vote.hasVote} signedIn={Boolean(session?.user?.id)} eligible={vote.eligible} mine={mine}/>:null}
         {photos.length ? <section className="mt-12">
           <h2 className="trm-display mb-6 text-2xl font-black uppercase tracking-wider text-orange-400">Galeria de detalles</h2>
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">

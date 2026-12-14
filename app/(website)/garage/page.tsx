@@ -1,3 +1,4 @@
+import {garageVotingEnabled} from "@/app/lib/garage-voting-store";
 import {favoritesEnabled} from "@/app/lib/favorite-store";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default async function GaragePage({searchParams}:Props) {
               Descubre proyectos reales, fotos y modificaciones de la comunidad. O comparte el tuyo, sin importar la marca.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">{favoritesEnabled()?<Link className="trm-action-secondary" href="/garage/favoritos"><TramasssoIcon name="heart" frame={false} size="sm"/> Mis favoritos</Link>:null}
+          <div className="flex flex-wrap gap-3">{garageVotingEnabled()?<Link className="trm-action-secondary" href="/garage/votaciones"><TramasssoIcon name="star" frame={false} size="sm"/> Votación semanal</Link>:null}{favoritesEnabled()?<Link className="trm-action-secondary" href="/garage/favoritos"><TramasssoIcon name="heart" frame={false} size="sm"/> Mis favoritos</Link>:null}
           <Link href="/garage/new" className="trm-action">
             <TramasssoIcon name="plus" frame={false} size="sm" /> Añadir mi coche
           </Link></div>

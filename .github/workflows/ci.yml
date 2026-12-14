@@ -81,3 +81,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f scripts/ci-event-ticket-smoke.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci-prisma-api-isolation-smoke.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci-car-favorite-smoke.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/ci-car-vote-smoke.sql

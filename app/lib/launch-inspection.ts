@@ -16,3 +16,7 @@ export async function inspectPrivateTables():Promise<PrivateTableAudit[]|null>{
 }
 export async function countUnfinishedMigrations(){try{const rows=await prisma.$queryRaw<{count:number}[]>`SELECT count(*)::int AS count FROM public._prisma_migrations WHERE finished_at IS NULL AND rolled_back_at IS NULL`;return rows[0]?.count??null;}catch{return null;}}
 export function protectedTable(tables:PrivateTableAudit[]|null,name:string){return Boolean(tables?.some(t=>t.name===name&&t.exists&&t.rls&&!t.publicAccess));}
+
+export async function listAppliedMigrationNames(){
+ try{const rows=await prisma.$queryRaw<{name:string}[]>`SELECT DISTINCT migration_name AS name FROM public._prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL`;return rows.map(r=>r.name);}catch{return null;}
+}

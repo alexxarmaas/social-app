@@ -1,3 +1,4 @@
+import DeleteAccount from "@/components/community/DeleteAccount";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
@@ -29,6 +30,7 @@ export default async function AccountPage() {
         </div>
         <ProfileForm initial={{ name: member.name || member.username, bio: member.bio || "", location: member.location || "" }} />
         <Link href={"/members/" + encodeURIComponent(member.username)} className="mt-7 inline-block text-sm text-orange-400 underline">Ver mi perfil publico ↗</Link>
+        <DeleteAccount />
       </div>
     </main>
   );
