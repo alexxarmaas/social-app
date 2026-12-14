@@ -333,3 +333,18 @@ a {
   .trm-public-content main > section:first-of-type:is(.pt-12,.py-10) { padding-top: 2rem; }
 }
 .trm-public-content h1.car-detail-title { font-size: clamp(1.12rem, 2vw, 1.65rem); }
+
+.trm-discovery-card.directory-card { min-height: 0; }
+.trm-public-content .member-handle {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.4;
+  text-wrap: nowrap;
+  padding: 0;
+}
+.trm-public-content h1.member-handle {
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  text-wrap: wrap;
+}

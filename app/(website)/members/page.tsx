@@ -81,7 +81,7 @@ export default async function MembersPage({ searchParams }: {
         </div>
         <div className="mt-10 flex items-center justify-between gap-4">
           <p className="trm-kicker">{q ? "Resultados de la búsqueda" : "Personas de la comunidad"}</p>
-          <span className="text-xs text-zinc-500">{members.length} perfiles</span>
+          <span className="text-xs text-zinc-400">{members.length} perfiles</span>
         </div>
         {unavailable ? (
           <p role="alert" className="mt-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-sm text-red-200">
@@ -91,29 +91,29 @@ export default async function MembersPage({ searchParams }: {
           <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {members.map((member) => (
               <Link href={"/members/" + encodeURIComponent(member.username)} key={member.username}
-                className="trm-discovery-card group flex min-w-0 flex-col p-6">
-                <div className="flex items-center gap-4">
-                  <span aria-hidden="true" className="trm-icon-frame h-14 w-14 shrink-0 rounded-2xl font-sans text-2xl font-black">
+                className="trm-discovery-card directory-card group flex min-w-0 flex-col p-5">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className="trm-icon-frame h-11 w-11 shrink-0 rounded-xl font-sans text-lg font-black">
                     {member.username.charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0">
-                    <h2 className="truncate font-sans text-xl font-black tracking-tight">@{member.username}</h2>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
+                    <h2 className="member-handle truncate" title={"@" + member.username}>@{member.username}</h2>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-400">
                       <TramasssoIcon name="garage" frame={false} size="sm" className="text-orange-400" />
                       {member._count.cars} {member._count.cars === 1 ? "vehículo" : "vehículos"}
                     </p>
                   </div>
                 </div>
                 {member.bio ? <p className="mt-5 line-clamp-2 text-sm leading-6 text-zinc-400">{member.bio}</p> : null}
-                {member.location ? <p className="mt-4 inline-flex items-center gap-2 text-xs text-zinc-500">
+                {member.location ? <p className="mt-4 inline-flex items-center gap-2 text-xs text-zinc-400">
                   <TramasssoIcon name="location" frame={false} size="sm" /> {member.location}
                 </p> : null}
-                <div className="mt-auto border-t border-white/10 pt-5 text-sm text-zinc-300">
+                <div className="mt-4 border-t border-white/10 pt-3 text-sm text-zinc-300">
                   {member.cars.map((car, index) => (
                     <p key={index} className="truncate">{car.make} {car.model} · {car.year}</p>
                   ))}
                 </div>
-                <span className="mt-5 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-orange-400">
+                <span className="mt-auto pt-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-orange-400">
                   Ver su garaje <TramasssoIcon name="arrow" frame={false} size="sm" />
                 </span>
               </Link>
