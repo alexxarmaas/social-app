@@ -1,3 +1,4 @@
+import {favoritesEnabled} from "@/app/lib/favorite-store";
 import Achievements from "@/components/community/Achievements";
 import {publicAchievementCounts} from "@/app/lib/achievement-store";
 import BonoaLink from "@/components/partners/BonoaLink";
@@ -48,6 +49,7 @@ export default async function MyTramasssoPage() {
   const ratio = Math.round(done / steps.length * 100);
   const next = steps.find((step) => !step.done);
   const shortcuts = [
+    ...(favoritesEnabled()?[{href:"/garage/favoritos",title:"Mis favoritos",detail:"Colección privada",icon:"heart" as const}]:[]),
     { href: "/garage/mine", title: "Mis coches", detail: member._count.cars + " vehículos", icon: "garage" as const },
     { href: "/my-events", title: "Mis eventos", detail: "Inscripciones y entradas", icon: "events" as const },
     { href: "/clubs", title: "Mis clubes", detail: (ownedClubs + clubMemberships) + " vinculaciones", icon: "clubs" as const },

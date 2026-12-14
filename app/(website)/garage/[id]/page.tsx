@@ -1,3 +1,5 @@
+import FavoriteButton from "@/components/garage/FavoriteButton";
+import {favoritesEnabled,savedCarStatus} from "@/app/lib/favorite-store";
 import {listPublicProjectHistory} from "@/app/lib/project-history-store";
 import ProjectHistoryTimeline from "@/components/garage/ProjectHistoryTimeline";
 import Image from "next/image";
@@ -36,6 +38,7 @@ export default async function CarDetailsPage({ params }: Props) {
   const image = safeCarImage(car.imageUrl);
   const mine = session?.user?.id === car.ownerId;
   const related=await relatedPublicCars(car.id,car.make);
+  const favorite=favoritesEnabled()?(session?.user?.id?await savedCarStatus(session.user.id,car.id):{ready:true,saved:false}):null;
   const title=car.make+" "+car.model;
   const url=new URL("/garage/"+car.id,metadataBase).toString();
   const schema={"@context":"https://schema.org","@graph":[{"@type":"Car",name:title,url,brand:{"@type":"Brand",name:car.make},model:car.model,vehicleModelDate:String(car.year),...(image?{image}:{}),...(car.color?{color:car.color}:{}),...(car.description?{description:car.description}:{})},{"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Inicio",item:metadataBase.toString()},{"@type":"ListItem",position:2,name:"Garage",item:new URL("/garage",metadataBase).toString()},{"@type":"ListItem",position:3,name:title,item:url}]}]};
@@ -61,6 +64,7 @@ export default async function CarDetailsPage({ params }: Props) {
             </div>
             <div className="flex flex-wrap gap-3">
               <CarShareButton title={car.make + " " + car.model} />
+              {favorite?.ready?<FavoriteButton key={car.id} carId={car.id} initialSaved={favorite.saved} signedIn={Boolean(session?.user?.id)}/>:null}
               <a href={"/garage/" + car.id + "/opengraph-image"} download={"tramassso-" + car.id.slice(0, 8) + ".png"} className="rounded-xl border border-orange-500/50 px-5 py-3 text-xs font-bold uppercase tracking-widest text-orange-400 hover:border-orange-400">Guardar tarjeta</a>
               {mine ? <Link href={"/garage/" + car.id + "/edit"} className="rounded-xl border border-white/20 px-5 py-3 text-xs font-bold uppercase tracking-widest">Editar mi ficha</Link> : null}
             </div>

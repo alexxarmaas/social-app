@@ -33,6 +33,7 @@ model User {
   comments            Comment[]
   likes               Like[]
   cars                Car[]
+  favoriteCars        CarFavorite[]
   clubMemberships     ClubMember[]
   eventsAttending     EventAttendee[]
   marketplaceListings MarketplaceListing[]
@@ -99,6 +100,7 @@ model Car {
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   photos CarPhoto[]
   projectHistory CarProjectEntry[]
+  favorites CarFavorite[]
 }
 
 // Post model for user content
@@ -506,4 +508,15 @@ model SponsorMetricDaily {
   count Int @default(0)
   @@id([partnerId, day, placement, kind])
   @@index([day])
+}
+
+model CarFavorite {
+  userId String
+  carId String
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  car Car @relation(fields:[carId],references:[id],onDelete:Cascade)
+  @@id([userId,carId])
+  @@index([userId,createdAt,carId])
+  @@index([carId])
 }
