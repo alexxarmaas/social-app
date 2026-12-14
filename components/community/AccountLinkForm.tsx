@@ -16,7 +16,7 @@ export default function AccountLinkForm({ kind, token }: { kind: "verify" | "res
       });
       const data: { error?: string; message?: string; ok?: boolean } = await response.json();
       if (!response.ok || !data.ok) throw new Error(data.error || "No se pudo completar.");
-      setMessage(data.message || (kind === "verify" ? "Correo verificado. Ya puedes iniciar sesion." : "Contraseña actualizada. Ya puedes iniciar sesion."));
+      setMessage(data.message || (kind === "verify" ? "Correo verificado. Ya puedes iniciar sesión." : "Contraseña actualizada. Ya puedes iniciar sesión."));
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Error de conexion."); }
     finally { setBusy(false); }
   }
@@ -29,12 +29,12 @@ export default function AccountLinkForm({ kind, token }: { kind: "verify" | "res
       {token && kind === "reset" ? <label className="block text-xs uppercase tracking-wider text-zinc-300">Nueva contraseña
         <input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)}
           className="mt-2 w-full rounded-xl border border-white/15 bg-black px-4 py-3 text-base text-white focus:border-orange-500" />
-        <span className="mt-2 block text-xs normal-case text-zinc-500">Minimo 12 caracteres.</span>
+        <span className="mt-2 block text-xs normal-case text-zinc-500">Mínimo 12 caracteres.</span>
       </label> : null}
       {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
       {message ? <p role="status" className="text-sm text-orange-300">{message} <Link href="/login" className="underline">Entrar</Link></p> : null}
       <button disabled={busy} className="rounded-xl bg-orange-500 px-5 py-3 text-xs font-bold uppercase tracking-wider text-black disabled:opacity-50">
-        {busy ? "Procesando..." : token ? (kind === "verify" ? "Verificar correo" : "Cambiar contraseña") : (kind === "verify" ? "Enviar enlace de verificacion" : "Solicitar enlace de recuperacion")}
+        {busy ? "Procesando..." : token ? (kind === "verify" ? "Verificar correo" : "Cambiar contraseña") : (kind === "verify" ? "Enviar enlace de verificación" : "Solicitar enlace de recuperación")}
       </button>
     </form>
   );

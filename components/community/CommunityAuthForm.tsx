@@ -44,7 +44,7 @@ export default function CommunityAuthForm({ mode }: { mode: "login" | "register"
       }
       const response = await signIn("credentials", { redirect: false, email, password });
       if (response?.error) {
-        setError(register ? "Cuenta creada. Inicia sesion para continuar." : "Correo o clave incorrectos.");
+        setError(register ? "Cuenta creada. Inicia sesión para continuar." : "Correo o clave incorrectos.");
         return;
       }
       const next = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
@@ -63,7 +63,7 @@ export default function CommunityAuthForm({ mode }: { mode: "login" | "register"
         <p className="text-xs font-semibold uppercase tracking-[0.35em] text-orange-500">Tramassso / Comunidad</p>
         <h1 className="mt-5 text-4xl font-black uppercase tracking-wider">{register ? "Entra al club." : "Bienvenido de vuelta."}</h1>
         <p className="mt-4 text-sm leading-7 text-zinc-400">
-          {register ? "Crea tu perfil gratis y empieza a construir tu garaje digital." : "Accede a tu garaje y sigue preparando tu proximo proyecto."}
+          {register ? "Crea tu perfil gratis y empieza a construir tu garaje digital." : "Accede a tu garaje y sigue preparando tu próximo proyecto."}
         </p>
         <form className="mt-9 space-y-5 rounded-3xl border border-white/10 bg-white/[0.035] p-6 sm:p-8" onSubmit={submit}>
           {register ? (
@@ -94,7 +94,7 @@ export default function CommunityAuthForm({ mode }: { mode: "login" | "register"
             <input type="password" autoComplete={register ? "new-password" : "current-password"} minLength={register ? 12 : undefined} maxLength={128} required
               value={password} onChange={(e) => setPassword(e.target.value)}
               className="mt-2 w-full rounded-xl border border-white/15 bg-zinc-950 px-4 py-3 text-base normal-case tracking-normal text-white outline-none focus:border-orange-500" />
-            {register ? <span className="mt-2 block text-[11px] normal-case tracking-normal text-zinc-500">Minimo 12 caracteres. No reutilices una contraseña antigua.</span> : null}
+            {register ? <span className="mt-2 block text-[11px] normal-case tracking-normal text-zinc-500">Mínimo 12 caracteres. No reutilices una contraseña antigua.</span> : null}
           </label>
           {register ? (
             <label className="flex items-start gap-3 text-xs leading-6 text-zinc-400">
@@ -108,11 +108,11 @@ export default function CommunityAuthForm({ mode }: { mode: "login" | "register"
             {busy ? "Procesando..." : register ? "Crear cuenta gratis" : "Entrar a mi garaje"}
           </button>
         </form>
-        {!register ? <div className="mt-5 flex flex-wrap justify-center gap-5 text-sm"><Link className="text-orange-400 underline" href="/forgot-password">Olvide mi contraseña</Link><Link className="text-zinc-400 underline" href="/verify-email">Verificar mi correo</Link></div> : null}
+        {!register ? <div className="mt-5 flex flex-wrap justify-center gap-5 text-sm"><Link className="text-orange-400 underline" href="/forgot-password">Olvidé mi contraseña</Link><Link className="text-zinc-400 underline" href="/verify-email">Verificar mi correo</Link></div> : null}
         <p className="mt-6 text-center text-sm text-zinc-400">
-          {register ? "¿Ya tienes cuenta?" : "¿Aun no formas parte?"}{" "}
+          {register ? "¿Ya tienes cuenta?" : "¿Aún no formas parte?"}{" "}
           <Link href={register ? "/login" : "/register"} className="font-semibold text-orange-500 underline">
-            {register ? "Inicia sesion" : "Unete gratis"}
+            {register ? "Inicia sesión" : "Únete gratis"}
           </Link>
         </p>
       </div>

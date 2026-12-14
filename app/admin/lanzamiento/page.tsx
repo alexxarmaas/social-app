@@ -103,7 +103,7 @@ export default async function LaunchStatusPage() {
     ["Favoritos: configuración y tabla",process.env.COMMUNITY_FAVORITES_ENABLED==="true"&&protectedTable(tables,"CarFavorite")],
     ["Votación: configuración y tabla",process.env.COMMUNITY_GARAGE_VOTING_ENABLED==="true"&&protectedTable(tables,"CarWeeklyVote")],
     ["Mercadillo y moderación",marketFlag&&marketTables.every(t=>protectedTable(tables,t))],
-    ["Fotos del mercadillo configuradas",Boolean(process.env.TRAMASSSO_MARKETPLACE_UPLOAD_PRESET&&process.env.CLOUDINARY_API_KEY&&process.env.CLOUDINARY_API_SECRET&&(process.env.CLOUDINARY_CLOUD_NAME||process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME))],
+    ["Fotos del mercadillo configuradas",Boolean(process.env.CLOUDINARY_API_KEY&&process.env.CLOUDINARY_API_SECRET&&(process.env.CLOUDINARY_CLOUD_NAME||process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME))],
     ["Staging aislado comprobado",isolatedStaging],
   ] as const;
 

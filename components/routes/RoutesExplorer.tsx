@@ -17,6 +17,11 @@ export default function RoutesExplorer({ routes, adSlot }: { routes: RouteRecord
     (maxDistance === "todas" || route.distance_km <= Number(maxDistance))
   ), [routes, difficulty, type, maxDistance]);
 
+  if (!routes.length) return <section className="trm-surface mt-9 p-7">
+    <h2 className="font-aeroblade text-2xl uppercase">Todavía no hay rutas publicadas</h2>
+    <p className="mt-3 text-zinc-300">Mientras tanto, descubre los proyectos del Garage y las quedadas de la comunidad.</p>
+    <div className="mt-5 flex flex-wrap gap-3"><Link className="trm-action" href="/garage">Explorar Garage</Link><Link className="trm-action-secondary" href="/events">Ver eventos</Link></div>
+  </section>;
   return (
     <>
       <div className="trm-surface mt-9 grid min-w-0 gap-4 p-5 sm:grid-cols-3 sm:p-6">
@@ -94,6 +99,7 @@ export default function RoutesExplorer({ routes, adSlot }: { routes: RouteRecord
         <div className="trm-surface mt-6 flex flex-col items-center p-10 text-center">
           <TramasssoIcon name="routes" size="lg" />
           <p className="mt-5 text-sm text-zinc-400">No hay rutas que coincidan con esos filtros.</p>
+          <button type="button" className="trm-action-secondary mt-4" onClick={()=>{setType("todos");setDifficulty("todas");setMaxDistance("todas")}}>Quitar filtros</button>
         </div>
       ) : null}
     </>
