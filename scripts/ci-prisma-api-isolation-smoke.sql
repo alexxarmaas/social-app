@@ -16,6 +16,7 @@ BEGIN
     'EventAttendee',
     'MarketplaceListing',
     'Store',
+    'BusinessProduct',
     'Follow',
     'Conversation',
     'Message',
