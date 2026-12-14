@@ -1,0 +1,29 @@
+name: Public browser smoke (read only)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/public-browser-smoke.mjs
+      - .github/workflows/public-browser-smoke.yml
+permissions:
+  contents: read
+jobs:
+  public-production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install isolated pinned browser tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/trm-browser"
+          npm install --prefix "$RUNNER_TEMP/trm-browser" --no-save --package-lock=false --ignore-scripts playwright@1.66.0
+          "$RUNNER_TEMP/trm-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Test public production without credentials or writes
+        env:
+          PLAYWRIGHT_INSTALL_DIR: ${{ runner.temp }}/trm-browser
+        run: node scripts/public-browser-smoke.mjs

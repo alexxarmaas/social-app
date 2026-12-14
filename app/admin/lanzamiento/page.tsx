@@ -1,9 +1,16 @@
+import {redirect} from "next/navigation";
+import {isAdminRole} from "@/app/lib/admin-auth";
+import {communityRegistrationReady} from "@/app/lib/community-security";
+import {pushConfig} from "@/app/lib/push-config";
+import {sponsorMetricsEnabled} from "@/app/lib/sponsor-metrics-config";
+import {isIsolatedStagingReady} from "@/app/lib/staging-guard";
+import {inspectPrivateTables,countUnfinishedMigrations,protectedTable} from "@/app/lib/launch-inspection";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/app/lib/prisma";
 import { getCurrentAdminSession } from "@/app/lib/admin-auth";
 import { createSupabaseServiceClient } from "@/app/lib/supabase";
-import { evaluateLaunch, type LaunchSignals } from "@/app/lib/launch-readiness";
+import { evaluateLaunch, evaluateExtendedLaunch, type LaunchSignals } from "@/app/lib/launch-readiness";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Estado de lanzamiento", robots: { index: false, follow: false } };
@@ -44,7 +51,8 @@ async function safeCount(name: string, callback: () => Promise<number>) {
 
 export default async function LaunchStatusPage() {
   const session = await getCurrentAdminSession();
-  if (!session) return null;
+  if (!session) redirect('/acceso-interno-tramassso?next=/admin/lanzamiento');
+  const account=await prisma.user.findUnique({where:{id:session.user.id},select:{role:true}});if(!isAdminRole(account?.role))redirect('/');
 
   const flags = {
     registrationEnabled: process.env.COMMUNITY_REGISTRATION_ENABLED === "true",
@@ -54,7 +62,7 @@ export default async function LaunchStatusPage() {
     socialEnabled: process.env.COMMUNITY_SOCIAL_ENABLED === "true",
     galleryEnabled: process.env.COMMUNITY_GALLERY_ENABLED === "true",
   };
-  const [schema, users, cars, clubs, pending, registrations] = await Promise.all([
+  const [schema, users, cars, clubs, pending, registrations, tables, unfinishedMigrations] = await Promise.all([
     inspectSchema(),
     safeCount("accounts", () => prisma.user.count()),
     safeCount("cars", () => prisma.car.count()),
@@ -67,8 +75,14 @@ export default async function LaunchStatusPage() {
         return response.error ? null : response.count;
       } catch (error) { console.error("Registration count unavailable", error); return null; }
     })(),
+    inspectPrivateTables(),countUnfinishedMigrations(),
   ]);
-  const findings = schema ? evaluateLaunch({ ...schema, ...flags }) : [];
+  const pushFlag=process.env.TRAMASSSO_PUSH_ENABLED==='true',sponsorFlag=process.env.TRAMASSSO_SPONSOR_METRICS_ENABLED==='true';
+  const pushReady=Boolean(pushConfig())&&protectedTable(tables,'PushSubscription');
+  const sponsorReady=sponsorMetricsEnabled()&&protectedTable(tables,'SponsorMetricDaily');
+  const registrationReady=communityRegistrationReady();
+  const isolatedStaging=isIsolatedStagingReady(process.env);
+  const findings = [...(schema?evaluateLaunch({...schema,...flags}):[]),...evaluateExtendedLaunch({tables,registrationFlag:flags.registrationEnabled,registrationReady,pushFlag,pushReady,sponsorFlag,sponsorReady,unfinishedMigrations,isolatedStaging})];
   const blockers = findings.filter(f => f.severity === "blocker");
   const numbers = [
     ["Cuentas", users], ["Coches", cars], ["Clubes", clubs],
@@ -76,17 +90,20 @@ export default async function LaunchStatusPage() {
   ] as const;
   const modules = [
     ["Verificación de email", flags.securityEnabled && flags.verificationEnabled],
-    ["Registro de usuarios", flags.registrationEnabled],
+    ["Registro configurado (no prueba de entrega)", registrationReady],
     ["Eventos y entradas QR", flags.ticketingEnabled],
     ["Comunidad social", flags.socialEnabled],
     ["Galerías de coches", flags.galleryEnabled],
+    ["Push: configuración y tabla",pushReady],
+    ["Estadísticas: configuración y tabla",sponsorReady],
+    ["Staging aislado comprobado",isolatedStaging],
   ] as const;
 
   return (
     <main className="mx-auto max-w-6xl space-y-8">
       <header>
         <p className="text-xs font-black uppercase tracking-[0.3em] text-orange-400">Operaciones / Tramassso</p>
-        <h1 className="mt-4 text-4xl font-black uppercase">Estado de lanzamiento</h1>
+        <h1 className="font-aeroblade mt-4 text-4xl uppercase">Estado de lanzamiento</h1>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-zinc-400">
           Datos reales de las bases de datos y configuración del entorno actual. Esta pantalla no ejecuta migraciones ni modifica cuentas.
         </p>
@@ -119,6 +136,7 @@ export default async function LaunchStatusPage() {
         </p>}
       </section>
 
+      <section className="rounded-3xl border border-white/10 p-6 sm:p-8"><h2 className="font-aeroblade text-xl uppercase">Aislamiento de datos.</h2><p className="mt-3 text-sm text-zinc-400">Verificación de existencia, RLS y privilegios directos de anon y authenticated. No se muestran registros ni credenciales.</p>{tables?<div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{tables.map(t=><div key={t.name} className="rounded-xl border border-white/10 p-3 text-sm"><span className="break-all font-bold">{t.name}</span><p className={"mt-1 text-xs "+(t.exists&&t.rls&&!t.publicAccess?"text-emerald-300":"text-amber-300")}>{!t.exists?"No existe":t.rls&&!t.publicAccess?"RLS activo · acceso público bloqueado":"Revisar permisos"}</p></div>)}</div>:<p className="mt-4 text-amber-300">Auditoría no disponible.</p>}<p className="mt-4 text-xs text-zinc-400">Migraciones no finalizadas: {unfinishedMigrations??"No verificable"}. No sustituye una prueba de restauración.</p></section>
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl border border-white/10 p-7">
           <h2 className="text-xl font-black uppercase">Funciones habilitadas</h2>
@@ -132,7 +150,7 @@ export default async function LaunchStatusPage() {
         <div className="rounded-3xl border border-white/10 p-7">
           <h2 className="text-xl font-black uppercase">Siguientes operaciones</h2>
           <p className="mt-5 text-sm leading-7 text-zinc-400">
-            Verificar backup restaurable, reconciliar historial de Prisma, proteger las tablas privadas y aplicar las migraciones de eventos. Después activar los módulos uno por uno, probar el registro, los QR y la moderación antes de difundir el proyecto.
+            Verificar backup restaurable, ejecutar pruebas de navegador y comprobar las migraciones. El registro, correo, QR, moderación, edición de vehículos y push necesitan pruebas autenticadas en staging aislado. No habilitar módulos únicamente porque el build compile.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/admin" className="rounded-xl bg-orange-500 px-5 py-3 text-xs font-black uppercase text-black">Gestionar eventos</Link>
