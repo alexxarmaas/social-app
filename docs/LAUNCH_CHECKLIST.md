@@ -15,3 +15,7 @@
 7. No duplicar promociones, recompensas ni canjes de Bonoa.
 
 La comprobación de aislamiento de staging en producción indica si ESTE entorno es staging; no demuestra que otro proyecto externo no exista. Las pruebas autenticadas y restauración no se consideran completadas por pasar CI.
+
+## Conciliación de Prisma (diagnóstico 14/12/2026)
+En producción, EditorialEntry y CarProjectEntry existen, tienen RLS activo y no tienen privilegios directos anon/authenticated; sin embargo sus migraciones 20261213195000_editorial_entries y 20261213202500_car_project_history no aparecen como finalizadas en _prisma_migrations. SponsorMetricDaily y CarFavorite están pendientes; CarWeeklyVote pertenece a la rama de votaciones.
+Antes de cualquier despliegue de migraciones: confirmar backup restaurable, revisar el SQL exacto de las migraciones y comparar columnas, índices, claves, restricciones y permisos con la base productiva. Con un entorno CLI autorizado y credenciales protegidas, ejecutar `npx prisma migrate status`; solo si cada migración existente coincide plenamente, conciliar mediante `npx prisma migrate resolve --applied <nombre-exacto>`. Después revisar las pendientes del commit aprobado, ejecutar `npx prisma migrate deploy`, verificar esquema y permisos, y repetir el status. No editar _prisma_migrations a mano ni habilitar módulos automáticamente. No usar migrate reset/dev en producción.
