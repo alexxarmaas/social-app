@@ -45,19 +45,19 @@ export default async function ClubsPage() {
           <span className="text-xs text-zinc-500">{clubs.length} {clubs.length === 1 ? "club" : "clubes"}</span>
         </div>
         {clubs.length ? (
-          <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-5 grid gap-5 grid-cols-[repeat(auto-fit,minmax(min(100%,21rem),1fr))]">
             {clubs.map((club) => (
               <Link key={club.id} href={"/clubs/" + club.id}
-                className="trm-discovery-card group flex min-w-0 flex-col p-6 sm:p-7">
+                className="trm-discovery-card directory-card group flex min-w-0 flex-col p-6 sm:p-7">
                 <div className="flex items-start justify-between gap-4">
                   <TramasssoIcon name="clubs" size="lg" />
-                  <span className="trm-pill max-w-[60%] truncate">{club.category}</span>
+                  <span className="trm-pill text-center">{club.category}</span>
                 </div>
-                <h2 className="trm-card-title mt-7 text-[1.55rem] leading-tight">{club.name}</h2>
-                <p className="mt-4 line-clamp-3 text-sm leading-7 text-zinc-400">
+                <h2 className="trm-card-title mt-5 text-xl leading-tight">{club.name}</h2>
+                <p className="mt-2 mb-5 line-clamp-3 text-sm leading-6 text-zinc-400">
                   {club.description || "Un club de motor que forma parte de Tramassso."}
                 </p>
-                <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-6 text-xs text-zinc-400">
+                <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-xs text-zinc-400">
                   <span className="inline-flex items-center gap-2">
                     <TramasssoIcon name="location" size="sm" frame={false} className="text-orange-400" />
                     {club.location || "Gran Canaria"}
