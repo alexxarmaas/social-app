@@ -33,8 +33,8 @@ export default async function SponsorReport({
   const partnerIds = partners.map((p) => p.id);
   const scope = { partnerId: { in: partnerIds } };
   const where = { ...scope, day: { gte: start, lte: end } };
-  const [metrics, activity, history] = await prisma
-    .$transaction([
+  const queries = () =>
+    [
       prisma.sponsorMetricDaily.groupBy({
         by: ["partnerId", "placement", "kind"],
         where,
@@ -48,8 +48,10 @@ export default async function SponsorReport({
         where: { ...scope, count: { gt: 0 } },
         _min: { day: true },
       }),
-    ])
-    .catch(() => [null, null, null] as const);
+    ] as const;
+  const [metrics, activity, history] = await Promise.all(queries()).catch(
+    () => [null, null, null] as const,
+  );
   const first = history?._min.day;
   const date = (day: Date) =>
     day.toLocaleDateString("es-ES", {
