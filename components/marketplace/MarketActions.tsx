@@ -121,7 +121,7 @@ export function MarketMessage({
     </form>
   );
 }
-export function MarketCreate() {
+export function MarketCreate({ photosEnabled }: { photosEnabled: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false),
     [uploading, setUploading] = useState(false),
@@ -257,16 +257,23 @@ export function MarketCreate() {
           </select>
         </label>
       </div>
-      <label className="block text-sm">
-        Fotografía opcional
-        <input
-          className={field}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif"
-          disabled={uploading || busy}
-          onChange={upload}
-        />
-      </label>
+      {photosEnabled ? (
+        <label className="block text-sm">
+          Fotografía opcional
+          <input
+            className={field}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            disabled={uploading || busy}
+            onChange={upload}
+          />
+        </label>
+      ) : (
+        <p className="text-sm text-zinc-400">
+          Por ahora los anuncios son de texto. Incluye las medidas y la
+          compatibilidad en la descripción.
+        </p>
+      )}
       {imageUrl ? (
         <p className="text-sm text-orange-300">
           Foto subida.{" "}

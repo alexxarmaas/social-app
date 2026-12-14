@@ -45,3 +45,16 @@ test("release inventory distinguishes missing migration from schema drift",()=>{
  assert.equal(findings.find(m=>m.id==="migration-CarFavorite")?.severity,"warning");
  assert.equal(migrationInventoryFindings(inventory,["CarFavorite"]).find(m=>m.id==="migration-CarFavorite")?.severity,"blocker");
 });
+
+test("moderation requires both private marketplace migrations", () => {
+  const inventory = migrationInventory(
+    [
+      {name:"MarketplaceInquiry",exists:true,rls:true,publicAccess:false},
+      {name:"MarketplaceReport",exists:false,rls:false,publicAccess:false},
+    ],
+    ["20261213210500_marketplace_pilot"],
+  );
+  assert.equal(inventory.find(m=>m.table==="MarketplaceInquiry")?.state,"recorded");
+  const findings = migrationInventoryFindings(inventory,["MarketplaceInquiry","MarketplaceReport"]);
+  assert.equal(findings.find(m=>m.id==="migration-MarketplaceReport")?.severity,"blocker");
+});
