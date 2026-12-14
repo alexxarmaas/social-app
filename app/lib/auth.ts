@@ -1,4 +1,5 @@
 import { NextAuthOptions } from "next-auth";
+import { decode } from "next-auth/jwt";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { prisma } from "@/app/lib/prisma";
 import bcrypt from "bcryptjs";
@@ -14,6 +15,19 @@ if (!secret || secret.length < 32) {
 
 export const authOptions: NextAuthOptions = {
     secret,
+    jwt: {
+        async decode(params) {
+            const token = await decode(params);
+            if (!token || typeof token.id !== "string") return null;
+            const account = await prisma.user.findUnique({
+                where: { id: token.id },
+                select: { role: true, username: true, sessionVersion: true },
+            });
+            // Existing cookies predate versioning and are valid only until the first reset.
+            if (!account || (token.sessionVersion ?? 0) !== account.sessionVersion) return null;
+            return { ...token, role: account.role, username: account.username };
+        },
+    },
     providers: [
         CredentialsProvider({
             name: "Credenciales",
@@ -38,7 +52,7 @@ export const authOptions: NextAuthOptions = {
                 const email = credentials.email.trim().toLowerCase();
                 const user = await prisma.user.findUnique({
                     where: { email },
-                    select: { id: true, email: true, username: true, name: true, avatar: true, role: true, password: true },
+                    select: { id: true, email: true, username: true, name: true, avatar: true, role: true, sessionVersion: true, password: true },
                 });
 
                 if (!user || !user.password) {
@@ -73,21 +87,18 @@ export const authOptions: NextAuthOptions = {
                     username: user.username,
                     image: user.avatar,
                     role: user.role,
+                    sessionVersion: user.sessionVersion,
                 };
             },
         }),
     ],
     callbacks: {
-        async jwt({ token, user, trigger }) {
+        async jwt({ token, user }) {
             if (user) {
                 token.role = user.role;
                 token.id = user.id;
                 token.username = user.username;
-                token.roleCheckedAt = Date.now();
-            } else if (token.id && (trigger === "update" || !token.roleCheckedAt || Date.now() - Number(token.roleCheckedAt) > 5 * 60 * 1000)) {
-                const currentUser = await prisma.user.findUnique({ where: { id: String(token.id) }, select: { role: true } });
-                token.role = currentUser?.role ?? "user";
-                token.roleCheckedAt = Date.now();
+                token.sessionVersion = user.sessionVersion;
             }
             return token;
         },

@@ -43,7 +43,7 @@ export function evaluateLaunch(signals: LaunchSignals): LaunchFinding[] {
   return findings;
 }
 
-export const privateLaunchTables=["User","Car","Post","Comment","Like","Notification","Club","ClubMember","Event","EventAttendee","MarketplaceListing","Store","Follow","Conversation","Message","ClubMessage","EventPhoto","_ConversationParticipants","PushSubscription","Route","Stop","RecceMindStage","AccountToken","CommunityRateLimit","CarPhoto","PostReport","EditorialEntry","CarProjectEntry","SponsorMetricDaily","BonoaSsoCode","CarFavorite","CarWeeklyVote"] as const;
+export const privateLaunchTables=["User","Car","Post","Comment","Like","Notification","Club","ClubMember","Event","EventAttendee","MarketplaceListing","Store","Follow","Conversation","Message","ClubMessage","EventPhoto","_ConversationParticipants","PushSubscription","Route","Stop","RecceMindStage","AccountToken","CommunityRateLimit","CarPhoto","PostReport","EditorialEntry","CarProjectEntry","SponsorMetricDaily","BonoaSsoCode","MarketplaceInquiry","MarketplaceReport","CarFavorite","CarWeeklyVote"] as const;
 export type PrivateTableAudit={name:string;exists:boolean;rls:boolean;publicAccess:boolean};
 export type ExtendedLaunchSignals={tables:PrivateTableAudit[]|null;registrationFlag:boolean;registrationReady:boolean;pushFlag:boolean;pushReady:boolean;sponsorFlag:boolean;sponsorReady:boolean;unfinishedMigrations:number|null;isolatedStaging:boolean};
 export function evaluateExtendedLaunch(s:ExtendedLaunchSignals):LaunchFinding[]{
@@ -67,8 +67,10 @@ export const releaseMigrations=[
  {name:"20261213195000_editorial_entries",table:"EditorialEntry"},
  {name:"20261213202500_car_project_history",table:"CarProjectEntry"},
  {name:"20261213205500_sponsor_metrics",table:"SponsorMetricDaily"},
+ {name:"20261213210500_marketplace_pilot",table:"MarketplaceInquiry"},
  {name:"20261214081000_car_favorites",table:"CarFavorite"},
- {name:"20261214082500_car_weekly_votes",table:"CarWeeklyVote"}
+ {name:"20261214082500_car_weekly_votes",table:"CarWeeklyVote"},
+ {name:"20261214084000_marketplace_reports",table:"MarketplaceReport"}
 ] as const;
 export type MigrationInventoryState="recorded"|"pending"|"unrecorded"|"missing-table"|"unknown";
 export function migrationInventory(tables:PrivateTableAudit[]|null,applied:string[]|null){

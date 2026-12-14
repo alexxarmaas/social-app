@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
       if (body.kind === "verify")
         await tx.user.update({ where: { id: candidate.userId }, data: { emailVerifiedAt: new Date() } });
       else
-        await tx.user.update({ where: { id: candidate.userId }, data: { password: password as string } });
+        await tx.user.update({ where: { id: candidate.userId }, data: { password: password as string, sessionVersion: { increment: 1 } } });
       await tx.accountToken.deleteMany({ where: { userId: candidate.userId, purpose: candidate.purpose, id: { not: candidate.id } } });
       return true;
     });

@@ -1,3 +1,4 @@
+import {marketEnabled} from "@/app/lib/marketplace";
 import {favoritesEnabled} from "@/app/lib/favorite-store";
 import Achievements from "@/components/community/Achievements";
 import {publicAchievementCounts} from "@/app/lib/achievement-store";
@@ -80,6 +81,7 @@ export default async function MyTramasssoPage() {
         </section>
 
         <Achievements personal stats={{cars:member._count.cars,hasBio:Boolean(member.bio?.trim()),socialEnabled:enabled,...achievementCounts}}/>
+        {marketEnabled()?<section className="trm-surface mt-8 p-6"><p className="trm-kicker">Entre particulares</p><h2 className="trm-display mt-3 text-2xl uppercase">Mercadillo del motor.</h2><div className="mt-4 flex flex-wrap gap-3"><Link className="trm-action" href="/mercadillo">Explorar anuncios</Link><Link className="trm-action-secondary" href="/mercadillo/mis-anuncios">Mis anuncios y consultas</Link></div></section>:null}
         <BonoaLink />
 
         <section aria-labelledby="next-steps" className="mt-12 grid items-start gap-6 lg:grid-cols-[0.7fr_1.3fr]">

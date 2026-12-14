@@ -12,6 +12,7 @@ declare module "next-auth" {
     }
 
     interface User extends DefaultUser {
+        sessionVersion: number;
         role: string;
         username: string;
     }
@@ -22,6 +23,6 @@ declare module "next-auth/jwt" {
         role: string;
         id: string;
         username: string;
-        roleCheckedAt?: number;
+        sessionVersion?: number;
     }
 }

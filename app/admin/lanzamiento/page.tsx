@@ -83,7 +83,9 @@ export default async function LaunchStatusPage() {
   const registrationReady=communityRegistrationReady();
   const isolatedStaging=isIsolatedStagingReady(process.env);
   const inventory=migrationInventory(tables,appliedMigrations);
-  const enabledTables=['EditorialEntry','CarProjectEntry',...(sponsorFlag?['SponsorMetricDaily']:[]),...(process.env.COMMUNITY_FAVORITES_ENABLED==='true'?['CarFavorite']:[]),...(process.env.COMMUNITY_GARAGE_VOTING_ENABLED==='true'?['CarWeeklyVote']:[])];
+  const marketFlag=process.env.TRAMASSSO_MARKETPLACE_ENABLED==="true";
+  const marketTables=["MarketplaceListing","MarketplaceInquiry","MarketplaceReport"];
+  const enabledTables=['EditorialEntry','CarProjectEntry',...(marketFlag?marketTables:[]),...(sponsorFlag?['SponsorMetricDaily']:[]),...(process.env.COMMUNITY_FAVORITES_ENABLED==='true'?['CarFavorite']:[]),...(process.env.COMMUNITY_GARAGE_VOTING_ENABLED==='true'?['CarWeeklyVote']:[])];
   const findings = [...migrationInventoryFindings(inventory,enabledTables),...(schema?evaluateLaunch({...schema,...flags}):[]),...evaluateExtendedLaunch({tables,registrationFlag:flags.registrationEnabled,registrationReady,pushFlag,pushReady,sponsorFlag,sponsorReady,unfinishedMigrations,isolatedStaging})];
   const blockers = findings.filter(f => f.severity === "blocker");
   const numbers = [
@@ -100,6 +102,8 @@ export default async function LaunchStatusPage() {
     ["Estadísticas: configuración y tabla",sponsorReady],
     ["Favoritos: configuración y tabla",process.env.COMMUNITY_FAVORITES_ENABLED==="true"&&protectedTable(tables,"CarFavorite")],
     ["Votación: configuración y tabla",process.env.COMMUNITY_GARAGE_VOTING_ENABLED==="true"&&protectedTable(tables,"CarWeeklyVote")],
+    ["Mercadillo y moderación",marketFlag&&marketTables.every(t=>protectedTable(tables,t))],
+    ["Fotos del mercadillo configuradas",Boolean(process.env.TRAMASSSO_MARKETPLACE_UPLOAD_PRESET&&process.env.CLOUDINARY_API_KEY&&process.env.CLOUDINARY_API_SECRET&&(process.env.CLOUDINARY_CLOUD_NAME||process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME))],
     ["Staging aislado comprobado",isolatedStaging],
   ] as const;
 
