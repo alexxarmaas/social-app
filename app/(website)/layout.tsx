@@ -6,7 +6,6 @@ import WebsiteNav from "@/components/WebsiteNav";
 import { communityRegistrationReady } from "@/app/lib/community-security";
 import { socialEnabled } from "@/app/lib/community-social";
 import WebsiteFooter from "@/components/WebsiteFooter";
-import FloatingInstagram from "@/components/FloatingInstagram";
 import { isIsolatedStagingReady } from "@/app/lib/staging-guard";
 
 export const metadata: Metadata = {
@@ -35,6 +34,6 @@ export default function WebsiteLayout({ children }: { children: React.ReactNode 
         Vista previa en solo lectura: registro, inscripciones y cambios desactivados hasta configurar staging aislado.
       </div>
     ) : null}
-    <div className="trm-public-content">{children}</div><WebsiteFooter /><FloatingInstagram />
+    <div className="trm-public-content">{children}</div><WebsiteFooter />
   </PwaProvider>;
 }

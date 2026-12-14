@@ -172,8 +172,8 @@ a {
 }
 
 
-/* TRAMASSSO / Shared design system. All content headings remain a legible
-   sans-serif; Aeroblade is reserved for the original brand wordmark. */
+/* TRAMASSSO / Shared design system.
+   Use sans-serif for utility labels and card content. */
 .trm-kicker {
   color: #fb923c;
   font-family: Arial, Helvetica, sans-serif;
@@ -284,21 +284,52 @@ a {
 }
 
 
-/* Aeroblade for public headings; readable sans for cards, forms and copy. */
+/* Aeroblade extends past its line box. Keep clearance between stacked lines. */
+.trm-public-content :is(h1,h2,h3,p,li,dt,dd,label) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.trm-public-content :where(.flex,.grid) > :where(div,section,article,form,fieldset) { min-width: 0; }
 .trm-public-content h1,
 .trm-public-content h2.font-sans:not(.trm-card-title),
+.trm-public-content :is(h2,h3).font-aeroblade,
 .trm-display {
   font-family: var(--font-aeroblade), Arial, Helvetica, sans-serif;
   font-weight: 400;
-  letter-spacing: 0.015em;
-  line-height: 1.18;
+  letter-spacing: .025em;
+  line-height: 1.52;
+  padding-inline: .12em;
   overflow-wrap: anywhere;
   min-width: 0;
   text-wrap: balance;
+  font-synthesis: none;
 }
-.trm-public-content h1 { font-size: clamp(1.75rem, 4.2vw, 3.8rem); }
-.trm-public-content h2.font-sans:not(.trm-card-title) { font-size: clamp(1.35rem, 2.8vw, 2.35rem); }
-@media (max-width: 640px) {
-  .trm-public-content h1 { font-size: clamp(1.55rem, 6vw, 2.15rem); }
-  .trm-public-content h2.font-sans:not(.trm-card-title) { font-size: clamp(1.15rem, 4.5vw, 1.55rem); }
+.trm-public-content h1 { font-size: clamp(1.25rem, 1rem + 1.7vw, 2.45rem); }
+.trm-public-content h2:is(.font-sans,.font-aeroblade,.trm-display):not(.trm-card-title) {
+  font-size: clamp(1.05rem, .875rem + .95vw, 1.65rem);
 }
+.trm-public-content h3:is(.font-aeroblade,.trm-display) { font-size: 1rem; }
+.trm-public-content .trm-card-title {
+  line-height: 1.24;
+  letter-spacing: -.018em;
+  text-wrap: pretty;
+}
+.trm-public-content :is(.trm-action,.trm-action-secondary,.trm-pill) {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.trm-public-content :is(.trm-action,.trm-action-secondary) svg { flex-shrink: 0; }
+.trm-public-content .trm-kicker { letter-spacing: .13em; }
+.trm-public-content .home-title { font-size: clamp(1.4rem, 4vw, 2.9rem); line-height: 1.45; }
+.trm-public-content .agenda-title { font-size: clamp(1.3rem, 2vw, 1.8rem); }
+@media (max-width: 639px) {
+  .trm-public-content .home-title { font-size: clamp(1.28rem, 6vw, 1.85rem); }
+  .trm-public-content :is(.trm-action,.trm-action-secondary) { padding-inline: .85rem; letter-spacing: .025em; }
+  .trm-public-content .hero-actions > a { flex: 1 1 8rem; }
+  .trm-public-content main:is(.pt-12,.py-12,.py-16),
+  .trm-public-content main > section:first-of-type:is(.pt-12,.py-10) { padding-top: 2rem; }
+}
+.trm-public-content h1.car-detail-title { font-size: clamp(1.12rem, 2vw, 1.65rem); }

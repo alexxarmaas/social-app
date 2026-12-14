@@ -55,10 +55,10 @@ export default async function CarDetailsPage({ params }: Props) {
             {image ? <Image src={image} alt={car.make + " " + car.model} fill priority sizes="(max-width: 1024px) 100vw, 65vw" className="object-cover" /> :
               <div className="flex h-full min-h-[320px] items-center justify-center text-7xl font-black text-white/10">TRM.</div>}
           </div>
-          <div className="flex flex-col justify-between gap-12 p-6 sm:p-10">
+          <div className="flex flex-col justify-between gap-7 p-5 sm:p-8">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.3em] text-orange-500">Tramassso / Garage</p>
-              <h1 className="mt-5 text-4xl font-black uppercase leading-tight tracking-wide sm:text-5xl">{car.make} {car.model}</h1>
+              <h1 className="car-detail-title mt-5 uppercase">{car.make} {car.model}</h1>
               <p className="mt-4 text-sm text-zinc-400">Proyecto de <Link className="font-bold text-white underline" href={"/members/" + encodeURIComponent(car.owner.username)}>@{car.owner.username}</Link></p>
               <div className="mt-8 grid grid-cols-2 gap-3">
                 {[["Año", String(car.year)], ["Potencia", car.horsepower ? String(car.horsepower) + " CV" : "—"], ["Motor", car.engine || "—"], ["Color", car.color || "—"]].map(([label, value]) =>

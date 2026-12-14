@@ -29,15 +29,15 @@ export default function WebsiteNav({ registrationOpen, socialOpen, marketOpen=fa
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#08090a]/95 text-white backdrop-blur-xl">
-      <nav aria-label="Principal" className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-5 lg:px-8">
+      <nav aria-label="Principal" className="mx-auto flex min-h-[64px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-5 lg:px-8">
         <Link href="/" aria-label="Tramassso, ir al inicio" onClick={() => setOpen(false)}
-          className="shrink-0 font-aeroblade text-xl leading-none tracking-[0.045em] text-white sm:text-2xl">
+          className="shrink-0 font-aeroblade text-base leading-relaxed tracking-[0.045em] text-white sm:text-xl">
           Tramassso<span className="text-orange-500">.</span>
         </Link>
         <div className="hidden items-center gap-0.5 xl:flex" aria-label="Secciones">
           {sections.map((item) => (
             <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined}
-              className={"rounded-lg px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.045em] transition-colors " +
+              className={"rounded-lg px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.045em] transition-colors " +
                 (active(item.href) ? "bg-orange-500/10 text-orange-400" : "text-zinc-400 hover:bg-white/[0.045] hover:text-white")}>
               {item.label}
             </Link>
@@ -65,7 +65,7 @@ export default function WebsiteNav({ registrationOpen, socialOpen, marketOpen=fa
         </button>
       </nav>
       {open ? (
-        <div id="tramassso-mobile-nav" className="max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#0b0c0e] px-4 pb-6 pt-4 shadow-2xl xl:hidden">
+        <div id="tramassso-mobile-nav" className="max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#0b0c0e] px-4 pb-6 pt-4 shadow-2xl xl:hidden">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-2 sm:grid-cols-2">
             {sections.map((item) => (
               <Link key={item.href} href={item.href} onClick={() => setOpen(false)}

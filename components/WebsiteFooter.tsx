@@ -19,7 +19,7 @@ export default async function WebsiteFooter() {
       <div className="mx-auto max-w-7xl px-4 pb-8 pt-14 sm:px-5 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_0.75fr_1.2fr]">
           <div>
-            <Link href="/" aria-label="Tramassso, inicio" className="font-aeroblade text-2xl tracking-[0.04em]">
+            <Link href="/" aria-label="Tramassso, inicio" className="font-aeroblade text-lg tracking-[0.04em]">
               Tramassso<span className="text-orange-500">.</span>
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-7 text-zinc-400">
