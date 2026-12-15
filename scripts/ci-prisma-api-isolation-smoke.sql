@@ -17,6 +17,7 @@ BEGIN
     'MarketplaceListing',
     'Store',
     'BusinessProduct',
+    'BusinessDaily',
     'Follow',
     'Conversation',
     'Message',

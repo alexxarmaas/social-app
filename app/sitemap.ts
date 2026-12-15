@@ -1,3 +1,4 @@
+import {storefronts} from "@/app/lib/storefront";
 import type { MetadataRoute } from "next";
 import { listPublishedEditorialArticles } from "@/app/lib/editorial-store";
 import { islands, eventIslandCounts } from "@/app/lib/event-islands";
@@ -11,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const editorialArticles = await listPublishedEditorialArticles();
   const paths = [
     "", "/garage", "/empezar", "/members", "/community", "/clubs", "/events", "/routes",
-    "/partners", "/anunciarse", "/about", "/who-are-we", "/privacidad", "/revista", "/instalar",
+    "/catalogo", "/partners", "/anunciarse", "/about", "/who-are-we", "/privacidad", "/revista", "/instalar",
   ];
   const entries: MetadataRoute.Sitemap = paths.map((path) => ({
     url: new URL(path || "/", metadataBase).toString(),
@@ -89,5 +90,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       console.error("Community sitemap unavailable", error);
     }
   }
+  for(const s of await storefronts()){entries.push({url:new URL("/tiendas/"+s.id,metadataBase).href,lastModified:s.updatedAt});for(const p of s.products)entries.push({url:new URL("/catalogo/"+p.id,metadataBase).href,lastModified:p.updatedAt});}
   return entries;
 }

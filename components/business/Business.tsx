@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { marketIslands } from "@/app/lib/marketplace";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -290,10 +292,21 @@ export function Catalog({
   return (
     <>
       <p className="my-4 text-sm leading-6 text-zinc-400">
-        Plan gratuito · {s.products.length} de {limit} fichas. Panel privado.
-        Las fichas visibles quedan preparadas para el futuro escaparate. El
-        directorio público sigue bajo gestión del equipo.
+        Plan gratuito · {s.products.length} de {limit} fichas.{" "}
+        {s.published
+          ? "Escaparate publicado. Solo se muestran las fichas visibles."
+          : "Escaparate privado. Actívalo desde Editar empresa."}
       </p>
+      <div className="mb-5 flex flex-wrap gap-3">
+        <Link className="trm-action-secondary" href="/empresa/estadisticas">
+          Estadísticas
+        </Link>
+        {s.published && (
+          <Link className="trm-action-secondary" href={"/tiendas/" + s.id}>
+            Ver escaparate ↗
+          </Link>
+        )}
+      </div>
       {message}
       {mode === "list" ? (
         <>
@@ -412,7 +425,11 @@ export function Catalog({
             if (e.currentTarget.querySelector('[role="status"]')) return;
             send(
               mode === "profile"
-                ? { ...data, action: "profile" }
+                ? {
+                    ...data,
+                    published: data.published === "on",
+                    action: "profile",
+                  }
                 : {
                     ...data,
                     action: "save",
@@ -438,6 +455,28 @@ export function Catalog({
                 {input("name", "Nombre comercial", s.name, 120, true)}
                 {input("phone", "WhatsApp con prefijo", s.phone, 22)}
                 {input("location", "Ubicación", s.location, 200)}
+                <label>
+                  Isla
+                  <select
+                    name="island"
+                    className={field}
+                    defaultValue={s.island}
+                  >
+                    <option value="">Elige una isla</option>
+                    {marketIslands.map((i) => (
+                      <option key={i}>{i}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="sm:col-span-2 rounded-xl border border-orange-500/40 p-4">
+                  <input
+                    type="checkbox"
+                    name="published"
+                    defaultChecked={s.published}
+                  />{" "}
+                  Publicar mi escaparate, datos comerciales, WhatsApp y fichas
+                  visibles en Tramassso y buscadores.
+                </label>
                 {input("openingHours", "Horario", s.openingHours, 500)}
                 {input("website", "Web HTTPS", s.website, 500, false, "url")}
                 {input(

@@ -1,3 +1,4 @@
+import { marketIslands } from "./marketplace";
 import { z } from "zod";
 export const limit = 50;
 export const availability = {
@@ -24,6 +25,8 @@ export const businessAction = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("profile"),
+      published: z.boolean().default(false),
+      island: z.union([z.literal(""), z.enum(marketIslands)]).default(""),
       name: field(120).min(2),
       description: field(1000),
       location: field(200),

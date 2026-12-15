@@ -37,6 +37,7 @@ export default async function PartnersPage({searchParams}:Props) {
       <section className="mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-5 sm:pt-16 lg:px-8">
         <span className="trm-pill"><TramasssoIcon name="partners" size="sm" frame={false} /> Tramassso / Colaboradores</span>
         <h1 className="mt-5 font-sans text-[clamp(2.7rem,5.8vw,4.8rem)] font-black uppercase leading-[1.04] tracking-[-0.05em]">El motor, cerca de ti.</h1>
+        <Link href="/catalogo" className="trm-action-secondary mt-4">Buscar productos y servicios ↗</Link>
         <p className="mt-5 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base">
           Explora el directorio de colaboradores de Tramassso. Encuentra negocios y servicios relacionados con el motor, sin salir de la comunidad.
         </p>

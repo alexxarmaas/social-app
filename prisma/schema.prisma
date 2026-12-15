@@ -322,6 +322,9 @@ model MarketplaceListing {
 
 // Store model for marketplace stores
 model Store {
+  island String @default("")
+  published Boolean @default(false)
+  metrics BusinessDaily[]
   partnerId String? @unique @db.Uuid
   phone String?
   website String?
@@ -593,4 +596,14 @@ model BusinessProduct {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([storeId,updatedAt])
+}
+
+model BusinessDaily {
+ storeId String
+ subjectId String
+ day DateTime @db.Date
+ views Int @default(0)
+ contacts Int @default(0)
+ store Store @relation(fields:[storeId],references:[id],onDelete:Cascade)
+ @@id([storeId,day,subjectId])
 }
