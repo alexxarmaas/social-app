@@ -49,37 +49,48 @@ export default async function MyTramasssoPage() {
   const done = steps.filter((step) => step.done).length;
   const ratio = Math.round(done / steps.length * 100);
   const next = steps.find((step) => !step.done);
+  const clubs = ownedClubs + clubMemberships;
   const shortcuts = [
     ...(favoritesEnabled()?[{href:"/garage/favoritos",title:"Mis favoritos",detail:"Colección privada",icon:"heart" as const}]:[]),
-    { href: "/garage/mine", title: "Mis coches", detail: member._count.cars + " vehículos", icon: "garage" as const },
+    { href: "/garage/mine", title: "Mis coches", detail: member._count.cars === 1 ? "1 vehículo" : member._count.cars + " vehículos", icon: "garage" as const },
     { href: "/my-events", title: "Mis eventos", detail: "Inscripciones y entradas", icon: "events" as const },
-    { href: "/clubs", title: "Mis clubes", detail: (ownedClubs + clubMemberships) + " vinculaciones", icon: "clubs" as const },
+    { href: "/clubs", title: "Mis clubes", detail: clubs === 0 ? "Explorar clubes" : clubs === 1 ? "1 club" : clubs + " clubes", icon: "clubs" as const },
     { href: "/account", title: "Mi perfil", detail: "Datos públicos y privacidad", icon: "profile" as const },
     ...(enabled ? [{ href: "/notifications", title: "Notificaciones", detail: unread + " sin leer", icon: "bell" as const }] : []),
   ];
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-14 text-white sm:py-20">
+    <main className="min-h-screen bg-zinc-950 px-4 py-8 text-white sm:py-12">
       <div className="mx-auto max-w-6xl">
-        <span className="trm-pill"><TramasssoIcon name="profile" frame={false} size="sm" /> Tu espacio / Tramassso</span>
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <h1 className="font-sans text-[clamp(2.65rem,5.6vw,4.5rem)] font-black uppercase leading-[1.05] tracking-[-0.05em]">Tu sitio en el motor.</h1>
-            <Link href="/empresa" className="trm-action-secondary mt-4">Mi empresa</Link>
-            <p className="mt-5 text-sm leading-7 text-zinc-400">Hola, @{member.username}. Tus coches, planes y comunidad en un solo lugar.</p>
+        <header className="flex flex-wrap items-end justify-between gap-5">
+          <div className="min-w-0">
+            <p className="trm-kicker">Mi Tramassso</p>
+            <h1 className="mt-2 uppercase">Tu espacio</h1>
+            <p className="mt-1 text-sm leading-6 text-zinc-300">Hola, <strong>@{member.username}</strong></p>
           </div>
-          <Link href={"/members/" + encodeURIComponent(member.username)}
-            className="rounded-xl border border-orange-500/50 px-6 py-3 text-xs font-bold uppercase tracking-widest text-orange-400 hover:border-orange-500">
-            Ver perfil público ↗
-          </Link>
-        </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/empresa" className="trm-action-secondary">Mi empresa</Link>
+            <Link href={"/members/" + encodeURIComponent(member.username)} className="trm-action">
+              Perfil público <TramasssoIcon name="arrow" frame={false} size="sm" />
+            </Link>
+          </div>
+        </header>
 
-        <section aria-label="Accesos rápidos" className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {shortcuts.map((item) => <Link key={item.href} href={item.href}
-            className="trm-discovery-card group flex min-h-44 flex-col justify-between p-5">
-            <TramasssoIcon name={item.icon} size="md" />
-            <div><h2 className="mt-6 flex items-center gap-2 font-sans text-base font-black uppercase tracking-tight">{item.title}<TramasssoIcon name="arrow" frame={false} size="sm" className="text-orange-400" /></h2><p className="mt-2 text-xs text-zinc-500">{item.detail}</p></div>
-          </Link>)}
-        </section>
+        <nav aria-label="Accesos rápidos"
+          className={"mt-7 grid gap-3 sm:grid-cols-2 " + (shortcuts.length > 4 ? "lg:grid-cols-3" : "")}>
+          {shortcuts.map((item) => (
+            <Link key={item.href} href={item.href}
+              className="group flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-linear-to-br from-zinc-900 to-zinc-950 p-4 transition-colors hover:border-orange-500/60 focus-visible:outline-2 focus-visible:outline-orange-400 sm:gap-4 sm:p-5">
+              <TramasssoIcon name={item.icon} />
+              <div className="min-w-0 flex-1">
+                <h2 className="trm-card-title text-base font-bold">{item.title}</h2>
+                <p className={"mt-1 text-xs leading-5 " + (item.icon === "bell" && unread ? "font-bold text-orange-400" : "text-zinc-400")}>
+                  {item.detail}
+                </p>
+              </div>
+              <TramasssoIcon name="next" frame={false} size="sm" className="text-zinc-500 group-hover:text-orange-400" />
+            </Link>
+          ))}
+        </nav>
 
         <Achievements personal stats={{cars:member._count.cars,hasBio:Boolean(member.bio?.trim()),socialEnabled:enabled,...achievementCounts}}/>
         {marketEnabled()?<section className="trm-surface mt-8 p-6"><p className="trm-kicker">Entre particulares</p><h2 className="trm-display mt-3 text-2xl uppercase">Mercadillo del motor.</h2><div className="mt-4 flex flex-wrap gap-3"><Link className="trm-action" href="/mercadillo">Explorar anuncios</Link><Link className="trm-action-secondary" href="/mercadillo/mis-anuncios">Mis anuncios y consultas</Link></div></section>:null}
