@@ -1,3 +1,4 @@
+import { publicationStatus } from "../app/lib/publication";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {businessAction,validBusinessImage} from "../app/lib/business";
@@ -26,4 +27,20 @@ test("offers require an actual reduction in cents", () => {
   assert.ok(result.action === "save");
   assert.equal(result.previousPrice,3990);
   assert.equal(result.featured,true);
+});
+
+
+test("private shops keep selected products out of public totals until publication", () => {
+  const shop = { published: false, verified: true, island: "", phone: null };
+  const draft = publicationStatus(shop, true, 1);
+  assert.equal(draft.selected, 1);
+  assert.equal(draft.publicCount, 0);
+  assert.match(draft.detail, /isla y un WhatsApp/);
+  const complete = { ...shop, island: "Gran Canaria", phone: "+34 600 000 000" };
+  assert.match(publicationStatus(complete,true,1).detail, /confirmar/);
+  const live = { ...complete, published: true };
+  assert.equal(publicationStatus(live, true, 1).publicCount, 1);
+  assert.equal(publicationStatus(live, true, 0).publicCount, 0);
+  assert.equal(publicationStatus(live, false, 1).publicCount, 0);
+  assert.equal(publicationStatus({ ...live, verified: false }, true, 1).publicCount, 0);
 });

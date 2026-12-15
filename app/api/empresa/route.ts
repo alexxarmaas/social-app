@@ -1,4 +1,5 @@
-import { phoneNumber } from "@/app/lib/catalog";
+import { missingContact } from "@/app/lib/publication";
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/lib/auth";
@@ -22,8 +23,23 @@ export async function POST(req: NextRequest) {
   if (Number(req.headers.get("content-length")) > 24000)
     return fail("Solicitud demasiado grande.", 413);
   const parsed = businessAction.safeParse(await req.json().catch(() => null));
-  if (!parsed.success)
-    return fail("Revisa los campos, los enlaces HTTPS y los precios. En ofertas el precio anterior debe superar al actual.");
+  if (!parsed.success) {
+    if (parsed.error.issues.some((issue) => issue.path[0] === "phone"))
+      return fail(
+        "Revisa el WhatsApp. Usa solo números, espacios y el prefijo del país.",
+      );
+    if (
+      parsed.error.issues.some((issue) =>
+        ["website", "instagram"].includes(String(issue.path[0])),
+      )
+    )
+      return fail(
+        "Revisa la web y el Instagram del negocio. Los enlaces deben empezar por https://.",
+      );
+    return fail(
+      "Revisa los campos y los precios. En ofertas el precio anterior debe superar al actual.",
+    );
+  }
   const d = parsed.data;
   if (!(await persistentRateLimit("business:" + ownerId, 120, 3600)).allowed)
     return fail("Demasiadas operaciones.", 429);
@@ -41,7 +57,9 @@ export async function POST(req: NextRequest) {
           where: { id: d.id, partnerId: { not: null } },
           data: { verified: d.verified },
         });
-        return updated.count ? ok() : fail("Empresa no disponible.", 404);
+        if (!updated.count) return fail("Empresa no disponible.", 404);
+        revalidatePath("/partners/[id]", "page");
+        return ok();
       }
       const user = await prisma.user.findFirst({
         where: {
@@ -76,7 +94,7 @@ export async function POST(req: NextRequest) {
       });
       return ok();
     }
-    return await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const [store] = await tx.$queryRaw<
         { id: string; logo: string | null; banner: string | null }[]
       >`SELECT s.id,s.logo,s.banner FROM public."Store" s JOIN public.partners p ON p.id=s."partnerId" WHERE s."ownerId"=${ownerId} AND s.verified FOR UPDATE OF s`;
@@ -90,10 +108,9 @@ export async function POST(req: NextRequest) {
             "",
         );
       if (d.action === "profile") {
-        if (d.published && (!d.island || !phoneNumber(d.phone)))
-          return fail(
-            "Para publicar, selecciona una isla y un WhatsApp válido con prefijo.",
-          );
+        const missing = missingContact(d);
+        if (d.published && missing)
+          return fail("Para publicar, completa " + missing + ".");
         if (
           (d.logo !== store.logo && !valid(d.logo)) ||
           (d.banner !== store.banner && !valid(d.banner))
@@ -182,6 +199,9 @@ export async function POST(req: NextRequest) {
             });
       return result.count ? ok() : conflict();
     });
+    if (result.ok && d.action === "profile")
+      revalidatePath("/partners/[id]", "page");
+    return result;
   } catch (e) {
     if (e && typeof e === "object" && "code" in e && e.code === "P2002")
       return fail(
