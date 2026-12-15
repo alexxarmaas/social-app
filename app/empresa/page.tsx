@@ -8,9 +8,18 @@ export const metadata = {
   title: "Mi empresa",
   robots: { index: false, follow: false },
 };
-export default async function BusinessPage() {
+export default async function BusinessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ publicar?: string }>;
+}) {
+  const publish = (await searchParams).publicar === "1";
   const id = (await getServerSession(authOptions))?.user?.id;
-  if (!id) redirect("/login?next=%2Fempresa");
+  if (!id)
+    redirect(
+      "/login?next=" +
+        encodeURIComponent(publish ? "/empresa?publicar=1" : "/empresa"),
+    );
   const active = await activeBusiness(id);
   const store = active
     ? await prisma.store.findFirst({
@@ -18,12 +27,19 @@ export default async function BusinessPage() {
         include: { products: { orderBy: { updatedAt: "desc" } } },
       })
     : null;
+  if (publish && store?.published) redirect("/empresa");
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 text-white">
       <p className="trm-kicker">Tramassso / Empresas</p>
-      <h1 className="mt-4 text-2xl font-bold leading-tight [overflow-wrap:anywhere]">{store?.name ?? "Mi empresa"}</h1>
+      <h1 className="mt-4 text-2xl font-bold leading-tight [overflow-wrap:anywhere]">
+        {store?.name ?? "Mi empresa"}
+      </h1>
       {store ? (
-        <Catalog key={store.id} store={store} />
+        <Catalog
+          key={store.id + String(publish)}
+          store={store}
+          publish={publish}
+        />
       ) : (
         <section className="trm-surface mt-6 space-y-4 p-6">
           <h2 className="text-xl font-bold">Sin empresa activa</h2>
