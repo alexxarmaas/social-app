@@ -12,6 +12,7 @@ datasource db {
 
 // User model for authentication and profiles
 model User {
+  savedProducts ProductFavorite[]
   id        String   @id @default(uuid())
   email     String   @unique
   username  String   @unique
@@ -581,6 +582,9 @@ model MarketplaceReport {
 }
 
 model BusinessProduct {
+  previousCents Int?
+  featured Boolean @default(false)
+  favorites ProductFavorite[]
   id String @id @default(uuid())
   storeId String
   store Store @relation(fields:[storeId],references:[id],onDelete:Cascade)
@@ -606,4 +610,14 @@ model BusinessDaily {
  contacts Int @default(0)
  store Store @relation(fields:[storeId],references:[id],onDelete:Cascade)
  @@id([storeId,day,subjectId])
+}
+
+model ProductFavorite {
+  userId String
+  productId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  product BusinessProduct @relation(fields:[productId],references:[id],onDelete:Cascade)
+  createdAt DateTime @default(now())
+  @@id([userId,productId])
+  @@index([productId])
 }

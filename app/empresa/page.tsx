@@ -21,7 +21,7 @@ export default async function BusinessPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 text-white">
       <p className="trm-kicker">Tramassso / Empresas</p>
-      <h1 className="mt-4 uppercase">{store?.name ?? "Mi empresa"}</h1>
+      <h1 className="mt-4 text-2xl font-bold leading-tight [overflow-wrap:anywhere]">{store?.name ?? "Mi empresa"}</h1>
       {store ? (
         <Catalog key={store.id} store={store} />
       ) : (

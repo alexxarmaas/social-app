@@ -16,3 +16,14 @@ test("business photos are scoped to owner and cloud",()=>{
  assert.ok(!validBusinessImage(url,a,"another"));
  assert.ok(!validBusinessImage(url+"?x=1",a,"demo"));
 });
+
+test("offers require an actual reduction in cents", () => {
+  for (const previousPrice of ["29.95", "10", "-40", "30.000"]) {
+    assert.equal(businessAction.safeParse({...entry, previousPrice}).success, false);
+  }
+  assert.equal(businessAction.safeParse({...entry, price:"", previousPrice:"50"}).success,false);
+  const result = businessAction.parse({...entry, previousPrice:"39,90", featured:true});
+  assert.ok(result.action === "save");
+  assert.equal(result.previousPrice,3990);
+  assert.equal(result.featured,true);
+});

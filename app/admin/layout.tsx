@@ -1,3 +1,4 @@
+import CompactPanel from "@/components/ui/CompactPanel";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
@@ -29,6 +30,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           </div>
         </div>
 
+        <CompactPanel label="Menú de administración" navigation>
         <nav className="mt-6 grid gap-2 text-[11px] uppercase tracking-[0.18em] text-zinc-400 sm:mt-9 sm:text-xs sm:tracking-[0.24em]">
           <Link href="/admin" className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 transition hover:border-white/30 hover:text-white">Resumen</Link>
           <Link href="/events" className="rounded-2xl border border-zinc-800 px-4 py-3 transition hover:border-white/20 hover:bg-white/[0.03] hover:text-white">Eventos publicos</Link>
@@ -49,6 +51,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             {session.user.role}
           </p>
         </div>
+        </CompactPanel>
       </aside>
 
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-5 sm:py-7 lg:px-8 lg:py-8">{children}</main>

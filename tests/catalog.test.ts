@@ -19,6 +19,10 @@ test("catalog combines island, category, brand, company and search", () => {
     q: "motor neumatico",
   };
   assert.ok(matches(p, s, f));
+  const offers = { ...f, oferta: "1", destacado: "1" };
+  assert.ok(matches({ ...p, previousCents: 500, featured: true }, s, offers));
+  assert.ok(!matches({ ...p, previousCents: 500 }, s, offers));
+  assert.ok(!matches({ ...p, featured: true }, s, offers));
   for (const key of Object.keys(f))
     assert.ok(!matches(p, s, { ...f, [key]: "other" }));
 });

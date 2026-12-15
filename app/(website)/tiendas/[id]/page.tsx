@@ -36,6 +36,9 @@ export default async function Page(props: Props) {
             url: new URL("/tiendas/" + s.id, metadataBase).href,
             logo: s.logo || undefined,
             areaServed: s.island,
+            description: s.description || undefined,
+            telephone: s.phone || undefined,
+            sameAs: [s.website, s.instagram].filter(Boolean),
           }),
         }}
       />
@@ -46,7 +49,7 @@ export default async function Page(props: Props) {
         <Photo src={s.banner || s.logo} alt={s.name} />
         <div>
           <p className="trm-kicker">{s.island}</p>
-          <h1 className="my-3 uppercase">{s.name}</h1>
+          <h1 className="catalog-title my-3">{s.name}</h1>
           <p className="whitespace-pre-line leading-7 text-zinc-300">
             {s.description}
           </p>
