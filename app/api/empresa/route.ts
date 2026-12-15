@@ -1,3 +1,4 @@
+import { phoneNumber } from "@/app/lib/catalog";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/lib/auth";
@@ -89,6 +90,10 @@ export async function POST(req: NextRequest) {
             "",
         );
       if (d.action === "profile") {
+        if (d.published && (!d.island || !phoneNumber(d.phone)))
+          return fail(
+            "Para publicar, selecciona una isla y un WhatsApp válido con prefijo.",
+          );
         if (
           (d.logo !== store.logo && !valid(d.logo)) ||
           (d.banner !== store.banner && !valid(d.banner))
@@ -111,6 +116,8 @@ export async function POST(req: NextRequest) {
             name,
             description,
             location,
+            island: d.island,
+            published: d.published,
             openingHours,
             phone,
             website,

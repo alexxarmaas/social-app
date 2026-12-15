@@ -46,6 +46,7 @@ export default async function WebsiteFooter() {
             <div className="mt-5 grid gap-3 text-sm text-zinc-400">
               <Link href="/mi-tramassso" className="hover:text-white">Mi espacio</Link>
               <Link href="/instalar" className="font-semibold text-orange-400 hover:text-orange-300">Instalar Tramassso</Link>
+              <Link href="/catalogo" className="hover:text-white">Catálogo profesional</Link>
               <Link href="/partners" className="hover:text-white">Directorio profesional</Link>
               <a href={BONOA_PUBLIC_URL} className="hover:text-white">Bonoa · Bonos y recompensas</a>
               <Link href="/anunciarse" className="hover:text-white">Patrocinios</Link>

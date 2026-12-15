@@ -1,3 +1,4 @@
+import {prisma} from "@/app/lib/prisma";
 import SponsorImpression from "@/components/partners/SponsorImpression";
 import {sponsorMetricsEnabled} from "@/app/lib/sponsor-metrics-config";
 import type { Metadata } from "next";
@@ -73,6 +74,7 @@ export default async function PartnerDetailsPage({ params }: PartnerPageProps) {
     },
   };
 
+  const shop=await prisma.store.findFirst({where:{partnerId:partner.id,published:true,verified:true},select:{id:true}});
   return (
     <main className="min-h-screen overflow-x-hidden bg-zinc-950 text-zinc-50">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
@@ -89,6 +91,7 @@ export default async function PartnerDetailsPage({ params }: PartnerPageProps) {
           {sponsorMetricsEnabled()?<SponsorImpression partnerId={partner.id} placement="profile"/>:null}
           <p className="racing-eyebrow text-[9px] uppercase tracking-[0.4em] text-zinc-500 sm:text-[10px] sm:tracking-[0.45em]">{partner.category}</p>
           <h1 className="text-balance break-words text-2xl font-black uppercase tracking-[0.05em] text-white sm:text-3xl lg:text-4xl">{partner.name}</h1>
+          {shop&&<Link className="trm-action mt-4" href={"/tiendas/"+shop.id}>Ver escaparate ↗</Link>}
           <p className="max-w-3xl text-[13px] leading-6 text-zinc-400 sm:text-sm">
             {partner.description ?? "Colaborador seleccionado de la comunidad Tramassso."}
           </p>
