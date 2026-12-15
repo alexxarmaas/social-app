@@ -18,6 +18,7 @@ BEGIN
     'Store',
     'BusinessProduct',
     'BusinessDaily',
+    'ProductFavorite',
     'Follow',
     'Conversation',
     'Message',

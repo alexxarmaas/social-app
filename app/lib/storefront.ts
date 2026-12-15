@@ -28,7 +28,7 @@ export const storefronts = cache(async () => {
       updatedAt: true,
       products: {
         where: { visible: true },
-        orderBy: { updatedAt: "desc" },
+        orderBy: [{ featured: "desc" }, { updatedAt: "desc" }],
         select: {
           id: true,
           title: true,
@@ -39,6 +39,8 @@ export const storefronts = cache(async () => {
           category: true,
           availability: true,
           cents: true,
+          previousCents: true,
+          featured: true,
           updatedAt: true,
         },
       },

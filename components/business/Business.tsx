@@ -362,7 +362,7 @@ export function Catalog({
                 )}
                 <p className="trm-kicker">
                   {p.kind === "service" ? "Servicio" : "Producto"} ·{" "}
-                  {p.visible ? "Visible" : "Oculto"}
+                  {p.visible ? "Visible" : "Oculto"}{p.featured && " · Destacado"}{p.previousCents != null && " · Oferta"}
                 </p>
                 <h3 className="text-lg font-bold">{p.title}</h3>
                 <p className="text-sm text-zinc-400">
@@ -433,6 +433,7 @@ export function Catalog({
                 : {
                     ...data,
                     action: "save",
+                    featured: data.featured === "on",
                     edit: edit ? version(edit) : null,
                   },
               () => {
@@ -517,6 +518,16 @@ export function Catalog({
                       edit?.cents == null ? "" : (edit.cents / 100).toFixed(2)
                     }
                   />
+                </label>
+                <label>
+                  Precio anterior en euros · solo para ofertas
+                  <input className={field} name="previousPrice" inputMode="decimal"
+                    placeholder="Vacío para quitar la oferta"
+                    defaultValue={edit?.previousCents == null ? "" : (edit.previousCents / 100).toFixed(2)} />
+                </label>
+                <label className="flex items-center gap-3">
+                  <input type="checkbox" className="size-5 accent-orange-500" name="featured" defaultChecked={edit?.featured} />
+                  Destacar en mi escaparate
                 </label>
                 <label>
                   Disponibilidad

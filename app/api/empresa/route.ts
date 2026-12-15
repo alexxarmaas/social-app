@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     return fail("Solicitud demasiado grande.", 413);
   const parsed = businessAction.safeParse(await req.json().catch(() => null));
   if (!parsed.success)
-    return fail("Revisa los campos, el precio y las direcciones HTTPS.");
+    return fail("Revisa los campos, los enlaces HTTPS y los precios. En ofertas el precio anterior debe superar al actual.");
   const d = parsed.data;
   if (!(await persistentRateLimit("business:" + ownerId, 120, 3600)).allowed)
     return fail("Demasiadas operaciones.", 429);
@@ -155,6 +155,8 @@ export async function POST(req: NextRequest) {
           availability,
           image,
           cents,
+          previousCents: d.previousPrice,
+          featured: d.featured,
         };
         if (d.edit)
           return (

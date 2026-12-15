@@ -21,6 +21,8 @@ export function matches(
     brand: string;
     category: string;
     kind: string;
+    previousCents?: number | null;
+    featured?: boolean;
   },
   store: { id: string; name: string; island: string },
   filters: Record<string, string>,
@@ -32,6 +34,8 @@ export function matches(
     ),
   );
   return (
+    (filters.oferta !== "1" || item.previousCents != null) &&
+    (filters.destacado !== "1" || item.featured) &&
     (!isla || store.island === isla) &&
     (!empresa || store.id === empresa) &&
     (!categoria || item.category === categoria) &&

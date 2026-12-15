@@ -1,3 +1,8 @@
+import CompactPanel from "@/components/ui/CompactPanel";
+import { savedProducts } from "@/app/lib/product-favorites";
+import { redirect } from "next/navigation";
+import { serializeJsonLd } from "@/app/lib/json-ld";
+import { metadataBase } from "@/app/lib/seo";
 import Link from "next/link";
 import { buildPremiumMetadata } from "@/app/lib/seo";
 import { storefronts } from "@/app/lib/storefront";
@@ -23,20 +28,41 @@ export default async function Page({ searchParams }: Props) {
   const params = await searchParams,
     stores = await storefronts();
   const f: Record<string, string> = {};
-  for (const key of ["q", "isla", "categoria", "marca", "empresa", "tipo"]) {
+  for (const key of [
+    "q",
+    "isla",
+    "categoria",
+    "marca",
+    "empresa",
+    "tipo",
+    "oferta",
+    "destacado",
+    "guardados",
+  ]) {
     const v = params[key];
     if (typeof v === "string" && v.trim()) f[key] = v.trim().slice(0, 120);
   }
   const items = stores
     .flatMap((store) => store.products.map((item) => ({ store, item })))
     .sort((a, b) => b.item.updatedAt.getTime() - a.item.updatedAt.getTime());
-  const filtered = items.filter(({ item, store }) => matches(item, store, f));
+  const onlySaved = f.guardados === "1";
+  const { ids, userId } = await savedProducts();
+  if (onlySaved && !userId)
+    redirect(
+      "/login?next=" +
+        encodeURIComponent("/catalogo?" + new URLSearchParams(f)),
+    );
+  const filtered = items.filter(
+    ({ item, store }) =>
+      (!onlySaved || ids.has(item.id)) && matches(item, store, f),
+  );
   const page = Math.min(
     Math.max(1, Math.floor(Number(params.page)) || 1),
     Math.max(1, Math.ceil(filtered.length / 18)),
   );
   const url = (n: number) =>
     "/catalogo?" + new URLSearchParams({ ...f, page: String(n) });
+  const count = Object.keys(f).filter((key) => key !== "q").length;
   const field =
     "mt-2 block w-full min-w-0 rounded-xl border border-white/15 bg-zinc-950 p-3 text-base text-white";
   const options = (key: "brand" | "category") =>
@@ -71,6 +97,23 @@ export default async function Page({ searchParams }: Props) {
         Encuentra productos y servicios en Canarias. Consulta al negocio
         directamente por WhatsApp.
       </p>
+      {!Object.keys(params).length && items.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd({
+              "@context": "https://schema.org",
+              "@type": "ItemList",
+              itemListElement: items.slice(0, 18).map(({ item }, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                name: item.title,
+                url: new URL("/catalogo/" + item.id, metadataBase).href,
+              })),
+            }),
+          }}
+        />
+      )}
       {items.length > 0 && (
         <form
           key={JSON.stringify(f)}
@@ -87,22 +130,50 @@ export default async function Page({ searchParams }: Props) {
               placeholder="Ej. llantas, cambio de aceite"
             />
           </label>
-          {select("isla", "Isla", marketIslands)}
-          {select("categoria", "Categoría", options("category"))}
-          {select("marca", "Marca", options("brand"))}
-          {select(
-            "empresa",
-            "Empresa",
-            stores.map((s) => s.id),
-            stores.map((s) => s.name),
-          )}
-          {select(
-            "tipo",
-            "Tipo",
-            ["product", "service"],
-            ["Productos", "Servicios"],
-          )}
-          <div className="flex flex-wrap gap-2">
+          <CompactPanel
+            label={
+              count
+                ? "Filtros activos (" + count + ")"
+                : "Filtrar productos y servicios"
+            }
+          >
+            <div className="grid gap-3 sm:contents">
+              {select("isla", "Isla", marketIslands)}
+              {select("categoria", "Categoría", options("category"))}
+              {select("marca", "Marca", options("brand"))}
+              {select(
+                "empresa",
+                "Empresa",
+                stores.map((s) => s.id),
+                stores.map((s) => s.name),
+              )}
+              {select(
+                "tipo",
+                "Tipo",
+                ["product", "service"],
+                ["Productos", "Servicios"],
+              )}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:col-span-2 lg:col-span-3">
+                {[
+                  ["oferta", "Ofertas"],
+                  ["destacado", "Destacados"],
+                  ["guardados", "Mis guardados"],
+                ].map(([key, label]) => (
+                  <label key={key} className="flex min-h-11 items-center gap-2">
+                    <input
+                      type="checkbox"
+                      name={key}
+                      value="1"
+                      defaultChecked={f[key] === "1"}
+                      className="size-4 accent-orange-500"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          </CompactPanel>
+          <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3">
             <button className="trm-action">Buscar</button>
             <Link className="trm-action-secondary" href="/catalogo">
               Limpiar
@@ -112,7 +183,10 @@ export default async function Page({ searchParams }: Props) {
       )}
       {filtered.length ? (
         <>
-          <p className="trm-kicker mt-8">{filtered.length} resultados</p>
+          <p className="trm-kicker mt-8">
+            {filtered.length}{" "}
+            {filtered.length === 1 ? "resultado" : "resultados"}
+          </p>
           <Grid items={filtered.slice((page - 1) * 18, page * 18)} />
           <div className="mt-5 flex gap-3">
             {page > 1 && (
@@ -129,10 +203,20 @@ export default async function Page({ searchParams }: Props) {
         </>
       ) : (
         <div className="trm-surface my-6 p-6">
-          {items.length
-            ? "Sin coincidencias. Prueba con menos filtros."
-            : "Todavía no hay productos ni servicios publicados."}
-          <div className="mt-4">
+          {onlySaved
+            ? "No hay fichas guardadas disponibles con estos filtros."
+            : items.length
+              ? "Sin coincidencias. Prueba con menos filtros."
+              : "Todavía no hay productos ni servicios publicados."}
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link
+              className="trm-action"
+              href={items.length ? "/catalogo" : "/anunciarse"}
+            >
+              {items.length
+                ? "Ver todo el catálogo"
+                : "Quiero publicar mi negocio"}
+            </Link>
             <Link className="trm-action-secondary" href="/partners">
               Explorar el directorio
             </Link>

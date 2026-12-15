@@ -1,3 +1,5 @@
+import { savedProducts } from "@/app/lib/product-favorites";
+import SaveProduct from "@/components/business/SaveProduct";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findProduct } from "@/app/lib/storefront";
@@ -5,7 +7,7 @@ import { buildPremiumMetadata, metadataBase } from "@/app/lib/seo";
 import { serializeJsonLd } from "@/app/lib/json-ld";
 import { money } from "@/app/lib/catalog";
 import { availability } from "@/app/lib/business";
-import { Photo } from "@/components/business/Showcase";
+import { Photo, Price } from "@/components/business/Showcase";
 import Contact from "@/components/business/Contact";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ id: string }> };
@@ -33,7 +35,9 @@ export default async function Page(props: Props) {
     url,
     image: p.image || undefined,
     description: p.description || undefined,
-    brand: p.brand || undefined,
+    brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
+    category: p.category,
+    ...(p.kind === "service" ? { areaServed: s.island } : {}),
     offers:
       p.cents === null
         ? undefined
@@ -49,7 +53,11 @@ export default async function Page(props: Props) {
                 : p.availability === "order"
                   ? "BackOrder"
                   : "InStock"),
-            seller: { "@type": "Organization", name: s.name },
+            seller: {
+              "@type": "Organization",
+              name: s.name,
+              url: new URL("/tiendas/" + s.id, metadataBase).href,
+            },
           },
   };
   return (
@@ -73,8 +81,12 @@ export default async function Page(props: Props) {
               .filter(Boolean)
               .join(" · ")}
           </p>
-          <h1 className="my-4 uppercase">{p.title}</h1>
-          <p className="text-2xl font-bold text-orange-400">{money(p.cents)}</p>
+          <h1 className="catalog-title my-4">{p.title}</h1>
+          <Price item={p} />
+          <SaveProduct
+            id={p.id}
+            saved={(await savedProducts()).ids.has(p.id)}
+          />
           <p className="mt-2 text-sm">
             {availability[p.availability as keyof typeof availability]}
           </p>
