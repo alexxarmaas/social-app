@@ -1,3 +1,4 @@
+import {garageVotingEnabled,pastResults} from "@/app/lib/garage-voting-store";
 import Achievements from "@/components/community/Achievements";
 import {publicAchievementCounts} from "@/app/lib/achievement-store";
 import type { Metadata } from "next";
@@ -51,6 +52,7 @@ export default async function MemberPage({ params }: Props) {
   if (!member) notFound();
   const session = await getServerSession(authOptions);
   const enabled = socialEnabled();
+  const awards=garageVotingEnabled()?await pastResults(member.id):[];
   const isSelf = session?.user?.id === member.id;
   const achievementCounts=await publicAchievementCounts(member.id,enabled);
   const following = enabled && session?.user?.id && !isSelf
@@ -66,7 +68,7 @@ export default async function MemberPage({ params }: Props) {
         <div className="mt-6 rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-800/60 to-black p-6 sm:p-10">
           <div className="flex flex-wrap items-center gap-5">
             <div aria-hidden="true" className="flex h-20 w-20 items-center justify-center rounded-full bg-orange-500 text-3xl font-black text-black">{member.username.slice(0, 1).toUpperCase()}</div>
-            <div><h1 className="member-handle">@{member.username}</h1><p className="mt-2 text-zinc-400">{member.name || "Miembro de Tramassso"}</p></div>
+            <div><h1 className="member-handle">@{member.username}</h1>{awards.length>0&&<Link href="/garage/votaciones#historial" className="mt-2 inline-flex rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm font-bold text-amber-300">🏆 Coche de la semana · ×{awards.length}</Link>}<p className="mt-2 text-zinc-400">{member.name || "Miembro de Tramassso"}</p></div>
           </div>
           {member.bio ? <p className="mt-6 max-w-2xl whitespace-pre-line text-sm leading-7 text-zinc-400">{member.bio}</p> : null}
           {enabled ? <div className="mt-6 flex flex-wrap items-center gap-4">

@@ -7,6 +7,7 @@ export type StoryCar = {
   username: string;
   photo: string | null;
   voting: boolean;
+  award?: string;
 };
 
 async function load(src: string) {
@@ -170,7 +171,7 @@ export async function makeStory(
     }
     c.restore();
     label("Tramassso.", 276, 61, 720, "#fff", true);
-    label("GARAGE    /    CANARIAS", 337, 29, 770, orange);
+    label(car.award?"COCHE DE LA SEMANA":"GARAGE    /    CANARIAS", 337, 29, 770, orange);
     c.save();
     c.beginPath();
     c.rect(0, 380, 1080, 678);
@@ -204,14 +205,14 @@ export async function makeStory(
     c.fillRect(70, 1400, 940, 2);
     label("@" + car.username, 1490, 49, 610);
     label(
-      car.voting ? "Escanea y vota" : "Escanea y descubre",
+      car.award || (car.voting ? "Escanea y vota" : "Escanea y descubre"),
       1570,
       44,
       610,
       orange,
     );
     label(
-      car.voting ? "el coche de la semana" : "el proyecto completo",
+      car.award ? "Proyecto ganador" : car.voting ? "el coche de la semana" : "el proyecto completo",
       1622,
       40,
       610,

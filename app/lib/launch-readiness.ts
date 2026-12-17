@@ -43,7 +43,7 @@ export function evaluateLaunch(signals: LaunchSignals): LaunchFinding[] {
   return findings;
 }
 
-export const privateLaunchTables=["User","Car","Post","Comment","Like","Notification","Club","ClubMember","Event","EventAttendee","MarketplaceListing","Store","BusinessProduct","BusinessDaily","ProductFavorite","Follow","Conversation","Message","ClubMessage","EventPhoto","_ConversationParticipants","PushSubscription","Route","Stop","RecceMindStage","AccountToken","CommunityRateLimit","CarPhoto","PostReport","EditorialEntry","CarProjectEntry","SponsorMetricDaily","BonoaSsoCode","MarketplaceInquiry","MarketplaceReport","CarFavorite","CarWeeklyVote"] as const;
+export const privateLaunchTables=["User","Car","Post","Comment","Like","Notification","Club","ClubMember","Event","EventAttendee","MarketplaceListing","Store","BusinessProduct","BusinessDaily","ProductFavorite","Follow","Conversation","Message","ClubMessage","EventPhoto","_ConversationParticipants","PushSubscription","Route","Stop","RecceMindStage","AccountToken","CommunityRateLimit","CarPhoto","PostReport","EditorialEntry","CarProjectEntry","SponsorMetricDaily","BonoaSsoCode","MarketplaceInquiry","MarketplaceReport","CarFavorite","CarWeeklyVote","GarageResult"] as const;
 export type PrivateTableAudit={name:string;exists:boolean;rls:boolean;publicAccess:boolean};
 export type ExtendedLaunchSignals={tables:PrivateTableAudit[]|null;registrationFlag:boolean;registrationReady:boolean;pushFlag:boolean;pushReady:boolean;sponsorFlag:boolean;sponsorReady:boolean;unfinishedMigrations:number|null;isolatedStaging:boolean};
 export function evaluateExtendedLaunch(s:ExtendedLaunchSignals):LaunchFinding[]{
@@ -64,6 +64,7 @@ export function evaluateExtendedLaunch(s:ExtendedLaunchSignals):LaunchFinding[]{
 }
 
 export const releaseMigrations=[
+ {name:"20261217095500_garage_results",table:"GarageResult"},
  {name:"20261213195000_editorial_entries",table:"EditorialEntry"},
  {name:"20261213202500_car_project_history",table:"CarProjectEntry"},
  {name:"20261213205500_sponsor_metrics",table:"SponsorMetricDaily"},

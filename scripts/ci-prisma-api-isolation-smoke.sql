@@ -39,6 +39,7 @@ BEGIN
     'MarketplaceInquiry',
     'MarketplaceReport',
     'CarFavorite',
+    'GarageResult',
     'CarWeeklyVote'
   ] LOOP
     IF to_regclass(format('public.%I', table_name)) IS NOT NULL THEN

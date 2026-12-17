@@ -12,6 +12,7 @@ datasource db {
 
 // User model for authentication and profiles
 model User {
+  garageResults GarageResult[]
   savedProducts ProductFavorite[]
   id        String   @id @default(uuid())
   email     String   @unique
@@ -620,4 +621,13 @@ model ProductFavorite {
   createdAt DateTime @default(now())
   @@id([userId,productId])
   @@index([productId])
+}
+
+model GarageResult {
+  weekStart DateTime @db.Date
+  carId String
+  ownerId String?
+  owner User? @relation(fields:[ownerId], references:[id], onDelete:SetNull)
+  votes Int
+  @@id([weekStart,carId])
 }
