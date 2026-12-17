@@ -12,15 +12,15 @@ export default function CarStory({ car }: { car: StoryCar }) {
         className="trm-action-secondary"
         onClick={() => setFormat("vertical")}
       >
-        Crear historia y QR
+        {car.award?"Tarjeta de ganador":"Crear historia y QR"}
       </button>
-      <button
+      {!car.award&&<button
         type="button"
         className="trm-action-secondary"
         onClick={() => setFormat("horizontal")}
       >
         Tarjeta horizontal
-      </button>
+      </button>}
       {format && (
         <Preview car={car} format={format} close={() => setFormat(null)} />
       )}

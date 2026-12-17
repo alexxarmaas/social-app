@@ -1,3 +1,6 @@
+import History from "@/components/garage/History";
+import {Countdown} from "@/components/garage/Voting";
+import {competitionRank,voteDeadline} from "@/app/lib/garage-voting";
 import { islands } from "@/app/lib/event-islands";
 import { powerBands, rankingFilters } from "@/app/lib/garage-ranking";
 import Link from "next/link";
@@ -31,7 +34,7 @@ export default async function WeeklyVotingPage({
         por semana de Canarias, cambiarlo o retirarlo. No se puede votar un
         coche propio. No hay premios, puntos ni descuentos.
       </p>
-      <Link className="trm-action mt-6" href="/garage">
+      <Link className="trm-action mt-6" href="/garage#votar">
         Explorar proyectos y votar
       </Link>
       {!result?.ready ? (
@@ -40,9 +43,13 @@ export default async function WeeklyVotingPage({
         </p>
       ) : (
         <section className="mt-10">
+          <div className="mb-5 flex flex-wrap gap-4 text-sm">
+            <Countdown deadline={voteDeadline(result.week)}/>
+            <a className="underline" href="#historial">Histórico de ganadores</a>
+          </div>
           <p className="trm-kicker">{voteWeekLabel(result.week)} · Canarias</p>
           <h2 className="trm-display mt-3 text-2xl uppercase">
-            Resultados provisionales.
+            Podio provisional.
           </h2>
           <form
             key={[filters.island, filters.band?.min].join("-")}
@@ -86,14 +93,16 @@ export default async function WeeklyVotingPage({
           </form>
           {result.entries.length ? (
             <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {result.entries.map(({ car, votes }) => (
-                <article key={car.id} className="min-w-0">
+              {result.entries.map(({ car, votes },index) => {
+              const place = competitionRank(result.entries,index);
+              return (
+                <article key={car.id} className={"min-w-0 rounded-3xl p-3 "+(["","border border-amber-400/60 bg-amber-500/10","border border-zinc-400/60 bg-zinc-400/10","border border-orange-700/60 bg-orange-900/20"][place]??"")}>
                   <p className="mb-3 text-sm font-bold text-orange-300">
-                    {votes} {votes === 1 ? "voto" : "votos"}
+                    {["","🥇","🥈","🥉"][place]??""} {place}º · {votes} {votes === 1 ? "voto" : "votos"}
                   </p>
                   <CarCard car={car} />
                 </article>
-              ))}
+              );})}
             </div>
           ) : (
             <p className="trm-surface mt-6 p-6 text-zinc-400">
@@ -101,12 +110,11 @@ export default async function WeeklyVotingPage({
             </p>
           )}
           <p className="mt-5 text-xs leading-6 text-zinc-500">
-            Hasta doce proyectos con más votos; empates con el mismo recuento no
-            implican un ganador. El proyecto rotativo de portada es
-            independiente.
+            Hasta doce proyectos por selección. La insignia corresponde al líder único de la clasificación general al cierre del domingo en Canarias. Los empates quedan registrados sin ganador.
           </p>
         </section>
       )}
+      {result?.ready&&<History/>}
     </main>
   );
 }

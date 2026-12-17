@@ -41,13 +41,14 @@ export default async function NotificationsPage() {
             <article key={item.id} className={"rounded-2xl border p-5 sm:p-6 " +
               (item.read ? "border-white/10 bg-zinc-900/30" : "border-orange-500/30 bg-orange-500/[0.06]")}>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-400">
-                {item.type === "FOLLOW" ? "Nuevo seguidor" : item.type === "LIKE" ? "Me gusta" : "Actividad"}
+                {item.type === "GARAGE_VOTE" ? "Voto en el Garage" : item.type === "FOLLOW" ? "Nuevo seguidor" : item.type === "LIKE" ? "Me gusta" : "Actividad"}
                 {!item.read ? " · Nuevo" : ""}
               </p>
               <p className="mt-3 text-sm leading-7 text-zinc-300">
-                <Link href={"/members/" + encodeURIComponent(item.actor.username)}
-                  className="font-bold text-white underline">@{item.actor.username}</Link>{" "}
+                {item.type!=="GARAGE_VOTE"&&<Link href={"/members/" + encodeURIComponent(item.actor.username)}
+                  className="font-bold text-white underline">@{item.actor.username}</Link>}{" "}
                 {item.message}
+                {item.type==="GARAGE_VOTE"&&<Link className="ml-2 text-orange-300 underline" href="/garage/votaciones">Ver podio</Link>}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-zinc-500">
                 <span>{item.createdAt.toLocaleString("es-ES", { timeZone: "Atlantic/Canary", dateStyle: "medium", timeStyle: "short" })}</span>

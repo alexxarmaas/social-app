@@ -1,4 +1,9 @@
-import {garageVotingEnabled} from "@/app/lib/garage-voting-store";
+import {getServerSession} from "next-auth";
+import {authOptions} from "@/app/lib/auth";
+import {safeCarImage} from "@/app/lib/community";
+import {Ballot,QuickVote,Countdown} from "@/components/garage/Voting";
+import {voteDeadline} from "@/app/lib/garage-voting";
+import {garageVotingEnabled,garageBallot} from "@/app/lib/garage-voting-store";
 import {favoritesEnabled} from "@/app/lib/favorite-store";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -23,6 +28,8 @@ export default async function GaragePage({searchParams}:Props) {
   const {q,make}=filters;
   const searching=Boolean(q||make||filters.minYear||filters.maxYear);
   const {cars,total,page,pages,error}=await paginatedPublicCars(filters);
+  const viewer=garageVotingEnabled()?(await getServerSession(authOptions))?.user?.id:undefined;
+  const ballot=garageVotingEnabled()?await garageBallot(cars.map(c=>c.id),viewer):null;
   return (
     <main className="min-h-screen bg-[#08090a] px-4 pb-20 pt-12 text-white sm:pt-16">
       <div className="mx-auto max-w-7xl">
@@ -78,8 +85,16 @@ export default async function GaragePage({searchParams}:Props) {
           <span className="text-xs text-zinc-500">Coches de la comunidad</span>
         </div>
         {error ? <p role="alert" className="trm-surface mt-6 p-6 text-red-300">No hemos podido cargar el Garage. Inténtalo más tarde.</p> : cars.length ? (
-          <div className="mt-5 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {cars.map((car) => <CarCard key={car.id} car={car} />)}
+          <div id="votar" className="mt-5 scroll-mt-24">
+            {ballot&&<p className="mb-5 text-sm">Coche de la semana · <Countdown deadline={voteDeadline(ballot.week)}/> · Un voto por cuenta, modificable.</p>}
+            <Ballot week={ballot?.week??""}>
+              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {cars.map(car=><article key={car.id} className="grid min-w-0 grid-rows-[1fr_auto]">
+                  <CarCard car={car}/>
+                  {ballot&&safeCarImage(car.imageUrl)&&<QuickVote id={car.id} count={ballot.counts.get(car.id)??0} mine={viewer===car.ownerId} signedIn={!!viewer} selected={ballot.selected}/>}
+                </article>)}
+              </div>
+            </Ballot>
           </div>
         ) : (
           <div className="trm-surface mt-6 flex flex-col items-center px-6 py-16 text-center">

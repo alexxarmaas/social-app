@@ -82,3 +82,32 @@ export async function garageWeeklyResults(
     return { ready: false, week: key, entries: [] };
   }
 }
+
+export async function garageBallot(ids:string[],userId?:string){
+  const {key,date}=currentVoteWeek();
+  try{
+    const [rows,vote]=await Promise.all([
+      prisma.carWeeklyVote.groupBy({by:["carId"],where:{weekStart:date,carId:{in:ids}},_count:{carId:true}}),
+      userId?prisma.carWeeklyVote.findUnique({where:{userId_weekStart:{userId,weekStart:date}},select:{carId:true}}):null
+    ]);
+    return {week:key,counts:new Map(rows.map(r=>[r.carId,r._count.carId])),selected:vote?.carId??null};
+  }catch{return null;}
+}
+
+export type Finish={week:string;carId:string;ownerId:string|null;votes:number;leaders:number};
+export async function pastResults(ownerId:string|null=null,carId:string|null=null){
+  const {date}=currentVoteWeek();
+  return prisma.$queryRaw<Finish[]>`
+    WITH leaders AS (
+      SELECT *,rank() OVER (PARTITION BY "weekStart" ORDER BY votes DESC) AS place
+      FROM public."GarageResult" WHERE "weekStart"<${date} AND votes>0
+    ), finals AS (
+      SELECT *,count(*) OVER (PARTITION BY "weekStart")::int AS leaders,
+        row_number() OVER (PARTITION BY "weekStart" ORDER BY "carId") AS n
+      FROM leaders WHERE place=1
+    )
+    SELECT to_char("weekStart",'YYYY-MM-DD') AS week,"carId","ownerId",votes,leaders
+    FROM finals WHERE n=1 AND (${ownerId}::text IS NULL OR (leaders=1 AND "ownerId"=${ownerId}))
+    AND (${carId}::text IS NULL OR (leaders=1 AND "carId"=${carId}))
+    ORDER BY "weekStart" DESC`;
+}

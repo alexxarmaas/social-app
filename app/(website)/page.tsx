@@ -1,3 +1,6 @@
+import {garageVotingEnabled} from "@/app/lib/garage-voting-store";
+import {currentVoteWeek,voteDeadline} from "@/app/lib/garage-voting";
+import {Countdown} from "@/components/garage/Voting";
 import { listPublishedEditorialArticles } from "@/app/lib/editorial-store";
 import { buildPremiumMetadata, metadataBase } from "@/app/lib/seo";
 import { serializeJsonLd } from "@/app/lib/json-ld";
@@ -32,6 +35,14 @@ export default async function HomePage() {
   return (
     <main className="home-page min-h-screen overflow-hidden bg-[#08090a] text-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": metadataBase.toString() + "#organization", name: "Tramassso", url: metadataBase.toString(), sameAs: ["https://www.instagram.com/tramassso_/"] }, { "@type": "WebSite", "@id": metadataBase.toString() + "#website", name: "Tramassso", url: metadataBase.toString(), inLanguage: "es", publisher: { "@id": metadataBase.toString() + "#organization" } }] }) }} />
+      {garageVotingEnabled()&&<aside aria-label="Coche de la semana" className="border-y border-orange-500/30 bg-gradient-to-r from-orange-950/60 to-zinc-950">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <div><p className="trm-kicker">Coche de la semana</p>
+          <p className="mt-1 text-sm">Elige tu favorito · <Countdown deadline={voteDeadline(currentVoteWeek().key)}/></p></div>
+          <div className="flex flex-wrap gap-2"><Link className="trm-action" href="/garage#votar">Votar ahora</Link>
+          <Link className="trm-action-secondary" href="/garage/votaciones">Ver podio</Link></div>
+        </div>
+      </aside>}
       <section className="relative isolate overflow-hidden border-b border-white/10">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_32%,rgba(255,106,0,0.11),transparent_48%),linear-gradient(180deg,#0c0c0e,#08090a)]" />
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pb-10 pt-8 sm:px-5 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-8 lg:py-16">
@@ -129,7 +140,7 @@ export default async function HomePage() {
             </div>
           </div>
         )}
-        {spotlight?<section aria-labelledby="weekly-spotlight" className="trm-surface mt-10 grid items-center gap-6 p-5 sm:p-8 lg:grid-cols-[1fr_1fr]"><div className="min-w-0"><p className="trm-kicker">Garage / Selección rotativa</p><h2 id="weekly-spotlight" className="trm-display mt-4 text-3xl uppercase">Proyecto de la semana.</h2><p className="mt-4 text-sm leading-7 text-zinc-400">Cada semana damos visibilidad a un proyecto con fotografía del Garage. Una selección rotativa, no un concurso ni una clasificación por popularidad.</p><Link className="trm-action-secondary mt-5" href="/garage/new">Comparte tu proyecto</Link></div><CarCard car={spotlight}/></section>:null}
+        {spotlight?<section aria-labelledby="weekly-spotlight" className="trm-surface mt-10 grid items-center gap-6 p-5 sm:p-8 lg:grid-cols-[1fr_1fr]"><div className="min-w-0"><p className="trm-kicker">Garage / Selección rotativa</p><h2 id="weekly-spotlight" className="trm-display mt-4 text-3xl uppercase">Proyecto destacado.</h2><p className="mt-4 text-sm leading-7 text-zinc-400">Cada semana damos visibilidad a un proyecto con fotografía del Garage. Una selección rotativa, no un concurso ni una clasificación por popularidad.</p><Link className="trm-action-secondary mt-5" href="/garage/new">Comparte tu proyecto</Link></div><CarCard car={spotlight}/></section>:null}
         <SponsorSpotlight placement="home" />
         {isValidAdsenseSlot(garageSlot) ? <div className="mt-8"><AdBanner slot={garageSlot} label="Publicidad" /></div> : null}
       </section>
