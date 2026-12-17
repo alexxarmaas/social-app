@@ -1,3 +1,4 @@
+import CarStory from "@/components/garage/CarStory";
 import WeeklyVote from "@/components/garage/WeeklyVote";
 import {garageVotingEnabled,garageVoteStatus} from "@/app/lib/garage-voting-store";
 import FavoriteButton from "@/components/garage/FavoriteButton";
@@ -66,9 +67,10 @@ export default async function CarDetailsPage({ params }: Props) {
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
+              <CarStory car={{url,make:car.make,model:car.model,year:car.year,horsepower:car.horsepower,username:car.owner.username,photo:image,voting:Boolean(vote?.ready)}} />
               <CarShareButton title={car.make + " " + car.model} />
               {favorite?.ready?<FavoriteButton key={car.id} carId={car.id} initialSaved={favorite.saved} signedIn={Boolean(session?.user?.id)}/>:null}
-              <a href={"/garage/" + car.id + "/opengraph-image"} download={"tramassso-" + car.id.slice(0, 8) + ".png"} className="rounded-xl border border-orange-500/50 px-5 py-3 text-xs font-bold uppercase tracking-widest text-orange-400 hover:border-orange-400">Guardar tarjeta</a>
+              <a href={"/garage/" + car.id + "/opengraph-image"} download={"tramassso-" + car.id.slice(0, 8) + ".png"} className="rounded-xl border border-orange-500/50 px-5 py-3 text-xs font-bold uppercase tracking-widest text-orange-400 hover:border-orange-400">Tarjeta horizontal</a>
               {mine ? <Link href={"/garage/" + car.id + "/edit"} className="rounded-xl border border-white/20 px-5 py-3 text-xs font-bold uppercase tracking-widest">Editar mi ficha</Link> : null}
             </div>
           </div>
