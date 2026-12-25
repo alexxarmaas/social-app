@@ -1,3 +1,4 @@
+import { growthDestination, growthSource } from "@/app/lib/growth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CommunityAuthForm from "@/components/community/CommunityAuthForm";
@@ -9,8 +10,9 @@ export const metadata: Metadata = {
   description: "Descubre Tramassso, el Garage gratuito, los eventos y las personas que comparten tu pasión por el motor.",
 };
 
-export default function RegisterPage() {
-  if (communityRegistrationReady()) return <CommunityAuthForm mode="register" />;
+export default async function RegisterPage({searchParams}: {searchParams: Promise<{next?: string; via?: string}>}) {
+  const query = await searchParams;
+  if (communityRegistrationReady()) return <CommunityAuthForm mode="register" next={growthDestination(query.next)} via={growthSource(query.via)} />;
 
   return (
     <main className="min-h-[75vh] bg-zinc-950 px-4 py-16 text-white">

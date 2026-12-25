@@ -3,6 +3,7 @@ import {favoritesEnabled} from "@/app/lib/favorite-store";
 import Achievements from "@/components/community/Achievements";
 import {publicAchievementCounts} from "@/app/lib/achievement-store";
 import BonoaLink from "@/components/partners/BonoaLink";
+import CommunityInvite from "@/components/community/CommunityInvite";
 import Link from "next/link";
 import TramasssoIcon from "@/components/ui/TramasssoIcon";
 import type { Metadata } from "next";
@@ -48,7 +49,7 @@ export default async function MyTramasssoPage() {
   });
   const done = steps.filter((step) => step.done).length;
   const ratio = Math.round(done / steps.length * 100);
-  const next = steps.find((step) => !step.done);
+  const next = steps.find((step) => step.id === "garage" && !step.done) ?? steps.find((step) => !step.done);
   const clubs = ownedClubs + clubMemberships;
   const shortcuts = [
     ...(favoritesEnabled()?[{href:"/garage/favoritos",title:"Mis favoritos",detail:"Colección privada",icon:"heart" as const}]:[]),
@@ -92,6 +93,7 @@ export default async function MyTramasssoPage() {
           ))}
         </nav>
 
+        <CommunityInvite />
         <Achievements personal stats={{cars:member._count.cars,hasBio:Boolean(member.bio?.trim()),socialEnabled:enabled,...achievementCounts}}/>
         {marketEnabled()?<section className="trm-surface mt-8 p-6"><p className="trm-kicker">Entre particulares</p><h2 className="trm-display mt-3 text-2xl uppercase">Mercadillo del motor.</h2><div className="mt-4 flex flex-wrap gap-3"><Link className="trm-action" href="/mercadillo">Explorar anuncios</Link><Link className="trm-action-secondary" href="/mercadillo/mis-anuncios">Mis anuncios y consultas</Link></div></section>:null}
         <BonoaLink />

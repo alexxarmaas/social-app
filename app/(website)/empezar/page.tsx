@@ -1,3 +1,6 @@
+import GrowthLandingVisit from "@/components/community/GrowthLandingVisit";
+import CommunityInvite from "@/components/community/CommunityInvite";
+import { growthSource, growthAuthPath } from "@/app/lib/growth";
 import Link from "next/link";
 import TramasssoIcon from "@/components/ui/TramasssoIcon";
 import type { Metadata } from "next";
@@ -11,7 +14,8 @@ export const metadata: Metadata = buildPremiumMetadata({
   path: "/empezar",
 });
 
-export default function StartPage() {
+export default async function StartPage({searchParams}: {searchParams: Promise<{via?: string}>}) {
+  const via = growthSource((await searchParams).via);
   const registrationOpen = communityRegistrationReady();
   const steps = [
     { label: "01", title: "Explora los coches", description: "Descubre proyectos reales, modificaciones y garajes que comparten los miembros.", href: "/garage", action: "Ver Garage", icon: "garage" as const },
@@ -22,13 +26,18 @@ export default function StartPage() {
   return (
     <main className="min-h-screen bg-[#08090a] px-4 pb-20 pt-12 text-white sm:pt-16">
       <div className="mx-auto max-w-6xl">
+        <GrowthLandingVisit source={via} />
         <span className="trm-pill"><TramasssoIcon name="compass" frame={false} size="sm" /> Tu punto de partida</span>
         <h1 className="mt-5 max-w-4xl font-sans text-[clamp(2.8rem,5.8vw,5rem)] font-black uppercase leading-[1.03] tracking-[-0.05em]">
           Tu pasión.<br /><span className="text-orange-500">Tu gente.</span> Tu sitio.
         </h1>
         <p className="mt-6 max-w-2xl text-sm leading-8 text-zinc-400 sm:text-base">
-          No hace falta tener el coche perfecto. Descubre qué se mueve en Tramassso y empieza por lo que más te guste.
+          La comunidad de motor de Canarias. Sube tu coche, conoce a otros aficionados y descubre proyectos, rutas y quedadas. Gratis.
         </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {registrationOpen && <Link href={growthAuthPath("register","/garage/new",via)} className="trm-action">Crear mi garaje gratis <TramasssoIcon name="arrow" frame={false} size="sm"/></Link>}
+          <Link href="/garage#votar" className="trm-action-secondary">Explorar coches</Link>
+        </div>
         <div className="mt-11 grid gap-5 md:grid-cols-2">
           {steps.map((step) => (
             <Link key={step.label} href={step.href} className="trm-discovery-card group flex min-w-0 flex-col p-7">
@@ -55,13 +64,14 @@ export default function StartPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href={registrationOpen ? "/register" : "/events"} className="trm-action">
+            <Link href={registrationOpen ? growthAuthPath("register","/garage/new",via) : "/events"} className="trm-action">
               {registrationOpen ? "Crear cuenta gratis" : "Ver próximos eventos"}
               <TramasssoIcon name="arrow" frame={false} size="sm" />
             </Link>
-            <Link href="/login" className="trm-action-secondary">Ya tengo cuenta</Link>
+            <Link href={growthAuthPath("login","/garage/new",via)} className="trm-action-secondary">Ya tengo cuenta</Link>
           </div>
         </div>
+        <CommunityInvite />
       </div>
     </main>
   );

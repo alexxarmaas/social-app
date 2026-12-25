@@ -1,3 +1,4 @@
+import { communityRegistrationReady } from "@/app/lib/community-security";
 import CarStory from "@/components/garage/CarStory";
 import WeeklyVote from "@/components/garage/WeeklyVote";
 import {garageVotingEnabled,garageVoteStatus} from "@/app/lib/garage-voting-store";
@@ -74,7 +75,7 @@ export default async function CarDetailsPage({ params }: Props) {
             </div>
           </div>
         </div>
-        {vote?.ready?<WeeklyVote key={car.id+vote.week} carId={car.id} week={vote.week} initialCount={vote.count} initialSelected={vote.selected} initialHasVote={vote.hasVote} signedIn={Boolean(session?.user?.id)} eligible={vote.eligible} mine={mine}/>:null}
+        {vote?.ready?<WeeklyVote key={car.id+vote.week} carId={car.id} week={vote.week} initialCount={vote.count} initialSelected={vote.selected} initialHasVote={vote.hasVote} signedIn={Boolean(session?.user?.id)} eligible={vote.eligible} mine={mine} registrationOpen={communityRegistrationReady()}/>:null}
         {photos.length ? <section className="mt-12">
           <h2 className="trm-display mb-6 text-2xl font-black uppercase tracking-wider text-orange-400">Galeria de detalles</h2>
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">

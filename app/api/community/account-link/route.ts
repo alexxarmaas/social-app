@@ -8,6 +8,8 @@ import { sendAccountEmail } from "@/app/lib/community-email";
 const schema = z.object({
   email: z.string().trim().toLowerCase().email().max(160),
   kind: z.enum(["verify", "reset"]),
+  next: z.string().max(200).optional(),
+  via: z.string().max(40).optional(),
 }).strict();
 
 export async function POST(request: NextRequest) {
@@ -30,7 +32,7 @@ export async function POST(request: NextRequest) {
     const shouldSend = Boolean(user && (parsed.data.kind === "reset" || (user.verificationRequired && !user.emailVerifiedAt)));
     if (user && shouldSend) {
       const token = await issueAccountToken(user.id, parsed.data.kind, parsed.data.kind === "verify" ? 60 : 30);
-      await sendAccountEmail({ to: parsed.data.email, name: user.name || user.username, token, kind: parsed.data.kind });
+      await sendAccountEmail({ to: parsed.data.email, name: user.name || user.username, token, kind: parsed.data.kind, next: parsed.data.next, via: parsed.data.via });
     }
   } catch (error) { console.error("Account link request failed", error); }
   return NextResponse.json(generic);

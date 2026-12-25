@@ -1,3 +1,4 @@
+import { communityRegistrationReady } from "@/app/lib/community-security";
 import {getServerSession} from "next-auth";
 import {authOptions} from "@/app/lib/auth";
 import {safeCarImage} from "@/app/lib/community";
@@ -91,7 +92,7 @@ export default async function GaragePage({searchParams}:Props) {
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {cars.map(car=><article key={car.id} className="grid min-w-0 grid-rows-[1fr_auto]">
                   <CarCard car={car}/>
-                  {ballot&&safeCarImage(car.imageUrl)&&<QuickVote id={car.id} count={ballot.counts.get(car.id)??0} mine={viewer===car.ownerId} signedIn={!!viewer} selected={ballot.selected}/>}
+                  {ballot&&safeCarImage(car.imageUrl)&&<QuickVote id={car.id} count={ballot.counts.get(car.id)??0} mine={viewer===car.ownerId} signedIn={!!viewer} selected={ballot.selected} registrationOpen={communityRegistrationReady()}/>}
                 </article>)}
               </div>
             </Ballot>

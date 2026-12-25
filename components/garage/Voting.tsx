@@ -1,5 +1,6 @@
 "use client";
 import {createContext,useContext,useEffect,useState,useTransition} from "react";
+import { growthAuthPath } from "@/app/lib/growth";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 
@@ -50,13 +51,13 @@ export function Ballot({week,children}:{week:string;children:React.ReactNode}){
   return <Context.Provider value={{pending,cast,...message}}>{children}</Context.Provider>;
 }
 
-export function QuickVote({id,count,mine,selected,signedIn}:{id:string;count:number;mine:boolean;selected:string|null;signedIn:boolean}){
+export function QuickVote({id,count,mine,selected,signedIn,registrationOpen=false}:{id:string;count:number;mine:boolean;selected:string|null;signedIn:boolean;registrationOpen?:boolean}){
   const state=useContext(Context)!;
   const chosen=selected===id;
   return <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-sm">
     <span className="text-zinc-300">{count} {count===1?"voto":"votos"}</span>
     {mine?<span className="text-zinc-400">Tu coche</span>:!signedIn?
-      <Link href={"/login?next="+encodeURIComponent("/garage/"+id)} className="trm-action-secondary">Entrar para votar</Link>:
+      <div className="flex flex-wrap gap-2"><Link href={growthAuthPath("login","/garage/"+id+"#votacion","votacion")} className="trm-action-secondary">Entrar para votar</Link>{registrationOpen && <Link href={growthAuthPath("register","/garage/"+id+"#votacion","votacion")} className="trm-action">Registrarme</Link>}</div>:
       <button type="button" aria-pressed={chosen} disabled={state.pending} className={chosen?"trm-action-secondary":"trm-action"}
         onClick={()=>state.cast(id,chosen)}>
         {state.pending&&state.id===id?"Guardando…":chosen?"✓ Retirar voto":selected?"Cambiar mi voto":"Votar"}

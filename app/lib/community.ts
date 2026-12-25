@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { growthSources } from "./growth";
 
 const currentYear = new Date().getUTCFullYear();
 
@@ -14,6 +15,8 @@ export const registrationSchema = z.object({
   password: z.string().min(12, "La clave debe tener al menos 12 caracteres.").max(128),
   consent: z.literal(true),
   website: z.string().max(200).optional(),
+  next: z.string().max(200).optional(),
+  via: z.enum(growthSources).optional(),
 }).strict();
 
 export const carImageSchema = z.string().trim().url().max(700).refine((value) => {
