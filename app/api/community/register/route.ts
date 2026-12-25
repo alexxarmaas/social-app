@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
         },
       },
     });
-    const sent = await sendAccountEmail({ to: parsed.data.email, name: parsed.data.name, token, kind: "verify" });
+    const sent = await sendAccountEmail({ to: parsed.data.email, name: parsed.data.name, token, kind: "verify", next: parsed.data.next, via: parsed.data.via });
     return NextResponse.json({
       ok: true, verificationRequired: true,
       message: sent ? "Revisa tu correo para activar tu cuenta." : "Cuenta creada, pero no se pudo enviar el correo. Solicita otro enlace de verificacion.",

@@ -1,7 +1,8 @@
+import { growthDestination, growthSource } from "./growth";
 import nodemailer from "nodemailer";
 import { communityOrigin } from "@/app/lib/community-security";
 
-export async function sendAccountEmail(input: { to: string; name: string; token: string; kind: "verify" | "reset" }) {
+export async function sendAccountEmail(input: { to: string; name: string; token: string; kind: "verify" | "reset"; next?: string; via?: string }) {
   const origin = communityOrigin();
   const user = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASSWORD;
@@ -15,6 +16,10 @@ export async function sendAccountEmail(input: { to: string; name: string; token:
   const url = new URL(input.kind === "verify" ? "/verify-email" : "/reset-password", origin);
   url.searchParams.set("token", input.token);
   const verify = input.kind === "verify";
+  if (verify) {
+    url.searchParams.set("next", growthDestination(input.next));
+    url.searchParams.set("via", growthSource(input.via));
+  }
   try {
     await transport.sendMail({
       from: '"Tramassso" <' + user + '>',

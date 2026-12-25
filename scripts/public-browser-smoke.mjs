@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 const require=createRequire(resolve(process.env.PLAYWRIGHT_INSTALL_DIR||".","package.json"));
 const {chromium,webkit}=require("playwright");
 const base="https://www.tramassso.com";
-const routes=["/","/garage","/events","/revista","/partners","/instalar","/catalogo","/members","/clubs","/about"];
+const routes=["/","/garage","/events","/revista","/partners","/instalar","/catalogo","/members","/clubs","/about","/empezar"];
 const failures=[];
 async function run(label,browserType,options){
  const browser=await browserType.launch({headless:true});
@@ -36,7 +36,7 @@ async function run(label,browserType,options){
  }catch(e){failures.push(label+" filter "+path+" "+e.message);}
  }
  try{await page.goto(base+"/partners");assert.ok(await page.locator('a[href="https://bonoa.tramassso.com/"]').count());console.log("PASS "+label+" Bonoa link");}catch(e){failures.push(label+" Bonoa "+e.message);}
- for(const path of ["/account","/garage/mine","/notifications","/admin/lanzamiento","/empresa","/empresa/estadisticas","/admin/empresas","/catalogo?guardados=1"]){
+ for(const path of ["/account","/garage/mine","/notifications","/admin/lanzamiento","/admin/crecimiento","/empresa","/empresa/estadisticas","/admin/empresas","/catalogo?guardados=1"]){
  try{await page.goto(base+path,{waitUntil:"domcontentloaded"});await page.waitForURL(u=>u.origin===base&&["/login","/acceso-interno-tramassso"].includes(u.pathname),{timeout:10000});console.log("PASS "+label+" protected "+path);}catch(e){failures.push(label+" protected "+path+" "+e.message);}
  }
  }finally{await context.close();await browser.close();}

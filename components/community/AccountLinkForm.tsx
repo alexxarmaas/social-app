@@ -1,7 +1,8 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { growthAuthPath, type GrowthSource } from "@/app/lib/growth";
 import Link from "next/link";
-export default function AccountLinkForm({ kind, token }: { kind: "verify" | "reset"; token?: string }) {
+export default function AccountLinkForm({ kind, token, next, via }: { kind: "verify" | "reset"; token?: string; next?: string; via?: GrowthSource }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -12,7 +13,7 @@ export default function AccountLinkForm({ kind, token }: { kind: "verify" | "res
     try {
       const response = await fetch(token ? "/api/community/account-token" : "/api/community/account-link", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(token ? { kind, token, ...(kind === "reset" ? { password } : {}) } : { kind, email }),
+        body: JSON.stringify(token ? { kind, token, ...(kind === "reset" ? { password } : {}) } : { kind, email, ...(kind === "verify" ? {next,via} : {}) }),
       });
       const data: { error?: string; message?: string; ok?: boolean } = await response.json();
       if (!response.ok || !data.ok) throw new Error(data.error || "No se pudo completar.");
@@ -31,8 +32,8 @@ export default function AccountLinkForm({ kind, token }: { kind: "verify" | "res
           className="mt-2 w-full rounded-xl border border-white/15 bg-black px-4 py-3 text-base text-white focus:border-orange-500" />
         <span className="mt-2 block text-xs normal-case text-zinc-500">Mínimo 12 caracteres.</span>
       </label> : null}
-      {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
-      {message ? <p role="status" className="text-sm text-orange-300">{message} <Link href="/login" className="underline">Entrar</Link></p> : null}
+      {error ? <p role="alert" className="text-sm text-red-300">{error} {token && kind==="verify" && <Link href={growthAuthPath("verify-email",next,via)} className="underline">Solicitar otro enlace</Link>}</p> : null}
+      {message ? <p role="status" className="text-sm text-orange-300">{message} <Link href={kind==="verify"?growthAuthPath("login",next,via):"/login"} className="underline">Entrar</Link></p> : null}
       <button disabled={busy} className="rounded-xl bg-orange-500 px-5 py-3 text-xs font-bold uppercase tracking-wider text-black disabled:opacity-50">
         {busy ? "Procesando..." : token ? (kind === "verify" ? "Verificar correo" : "Cambiar contraseña") : (kind === "verify" ? "Enviar enlace de verificación" : "Solicitar enlace de recuperación")}
       </button>

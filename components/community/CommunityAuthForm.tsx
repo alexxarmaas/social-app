@@ -5,9 +5,9 @@ import { useState, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { safeInternalPath } from "@/app/lib/safe-redirect";
+import { growthAuthPath, growthDestination, type GrowthSource } from "@/app/lib/growth";
 
-export default function CommunityAuthForm({ mode }: { mode: "login" | "register" }) {
+export default function CommunityAuthForm({ mode, next = "/mi-tramassso", via = "web", registrationOpen = true }: { mode: "login" | "register"; next?: string; via?: GrowthSource; registrationOpen?: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,14 +30,14 @@ export default function CommunityAuthForm({ mode }: { mode: "login" | "register"
         const response = await fetch("/api/community/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, username, email, password, consent, website }),
+          body: JSON.stringify({ name, username, email, password, consent, website, next: growthDestination(next), via }),
         });
         const result: { error?: string; message?: string } = await response.json();
         if (!response.ok) {
           setError(result.error || "No se pudo crear tu cuenta.");
           return;
         }
-        track("Community_Registration_Submitted");
+        track("Community_Registration_Submitted", { source: via });
         setNotice(result.message || "Revisa tu correo y confirma tu cuenta.");
         setPassword("");
         return;
@@ -47,8 +47,7 @@ export default function CommunityAuthForm({ mode }: { mode: "login" | "register"
         setError(register ? "Cuenta creada. Inicia sesión para continuar." : "Correo o clave incorrectos.");
         return;
       }
-      const next = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
-      router.push(safeInternalPath(next, "/mi-tramassso"));
+      router.push(next);
       router.refresh();
     } catch {
       setError("No hemos podido conectar. Intentalo de nuevo.");
@@ -65,6 +64,8 @@ export default function CommunityAuthForm({ mode }: { mode: "login" | "register"
         <p className="mt-4 text-sm leading-7 text-zinc-400">
           {register ? "Crea tu perfil gratis y empieza a construir tu garaje digital." : "Accede a tu garaje y sigue preparando tu próximo proyecto."}
         </p>
+        {register && growthDestination(next) !== "/mi-tramassso" && <p className="mt-4 rounded-xl border border-orange-500/25 bg-orange-500/10 p-3 text-sm text-orange-200">{next === "/garage/new" ? "Tras verificar tu correo podrás publicar tu primer coche." : "Tras verificar tu correo podrás continuar donde estabas."}</p>}
+        {!register && registrationOpen && via === "votacion" && <Link className="trm-action mt-5" href={growthAuthPath("register",next,via)}>Crear cuenta gratis para votar</Link>}
         <form className="mt-9 space-y-5 rounded-3xl border border-white/10 bg-white/[0.035] p-6 sm:p-8" onSubmit={submit}>
           {register ? (
             <>
@@ -102,16 +103,16 @@ export default function CommunityAuthForm({ mode }: { mode: "login" | "register"
               <span>He leido la <Link href="/privacidad" className="underline text-white">politica de privacidad</Link>. Entiendo que mi alias y los coches que publique seran visibles para todos.</span>
             </label>
           ) : null}
-          {notice ? <p role="status" className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-3 text-sm text-orange-200">{notice} <Link href="/verify-email" className="underline">Solicitar nuevo enlace</Link></p> : null}
+          {notice ? <p role="status" className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-3 text-sm text-orange-200">{notice} <Link href={growthAuthPath("verify-email", next, via)} className="underline">Solicitar nuevo enlace</Link></p> : null}
           {error ? <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200">{error}</p> : null}
           <button type="submit" disabled={busy} className="w-full rounded-xl bg-orange-500 px-5 py-3.5 text-xs font-black uppercase tracking-[0.22em] text-black transition hover:bg-orange-400 disabled:opacity-60">
             {busy ? "Procesando..." : register ? "Crear cuenta gratis" : "Entrar a mi garaje"}
           </button>
         </form>
-        {!register ? <div className="mt-5 flex flex-wrap justify-center gap-5 text-sm"><Link className="text-orange-400 underline" href="/forgot-password">Olvidé mi contraseña</Link><Link className="text-zinc-400 underline" href="/verify-email">Verificar mi correo</Link></div> : null}
+        {!register ? <div className="mt-5 flex flex-wrap justify-center gap-5 text-sm"><Link className="text-orange-400 underline" href="/forgot-password">Olvidé mi contraseña</Link><Link className="text-zinc-400 underline" href={growthAuthPath("verify-email",next,via)}>Verificar mi correo</Link></div> : null}
         <p className="mt-6 text-center text-sm text-zinc-400">
           {register ? "¿Ya tienes cuenta?" : "¿Aún no formas parte?"}{" "}
-          <Link href={register ? "/login" : "/register"} className="font-semibold text-orange-500 underline">
+          <Link href={growthAuthPath(register ? "login" : "register",next,via)} className="font-semibold text-orange-500 underline">
             {register ? "Inicia sesión" : "Únete gratis"}
           </Link>
         </p>
