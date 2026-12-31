@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { growthAuthPath, growthDestination, type GrowthSource } from "@/app/lib/growth";
+import { growthSource, growthAuthPath, growthDestination, type GrowthSource } from "@/app/lib/growth";
 
 export default function CommunityAuthForm({ mode, next = "/mi-tramassso", via = "web", registrationOpen = true }: { mode: "login" | "register"; next?: string; via?: GrowthSource; registrationOpen?: boolean }) {
   const router = useRouter();
@@ -27,17 +27,22 @@ export default function CommunityAuthForm({ mode, next = "/mi-tramassso", via = 
     setBusy(true);
     try {
       if (register) {
+        let channel = via;
+        try {
+          if (via === "web") channel = growthSource(sessionStorage.getItem("trm.channel"));
+        } catch { /* Keep the channel from the URL. */ }
         const response = await fetch("/api/community/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, username, email, password, consent, website, next: growthDestination(next), via }),
+          body: JSON.stringify({ name, username, email, password, consent, website, next: growthDestination(next), via: channel }),
         });
         const result: { error?: string; message?: string } = await response.json();
         if (!response.ok) {
           setError(result.error || "No se pudo crear tu cuenta.");
           return;
         }
-        track("Community_Registration_Submitted", { source: via });
+        try { sessionStorage.removeItem("trm.channel"); } catch { /* Storage is optional. */ }
+        track("Community_Registration_Submitted", { source: channel });
         setNotice(result.message || "Revisa tu correo y confirma tu cuenta.");
         setPassword("");
         return;
@@ -64,7 +69,7 @@ export default function CommunityAuthForm({ mode, next = "/mi-tramassso", via = 
         <p className="mt-4 text-sm leading-7 text-zinc-400">
           {register ? "Crea tu perfil gratis y empieza a construir tu garaje digital." : "Accede a tu garaje y sigue preparando tu próximo proyecto."}
         </p>
-        {register && growthDestination(next) !== "/mi-tramassso" && <p className="mt-4 rounded-xl border border-orange-500/25 bg-orange-500/10 p-3 text-sm text-orange-200">{next === "/garage/new" ? "Tras verificar tu correo podrás publicar tu primer coche." : "Tras verificar tu correo podrás continuar donde estabas."}</p>}
+        {register && growthDestination(next) !== "/mi-tramassso" && <p className="mt-4 rounded-xl border border-orange-500/25 bg-orange-500/10 p-3 text-sm text-orange-200">{next === "/garage/new" ? "Tras verificar tu correo podrás publicar tu primer coche. Los primeros 50 coches con foto reciben la insignia de fundador." : "Tras verificar tu correo podrás continuar donde estabas."}</p>}
         {!register && registrationOpen && via === "votacion" && <Link className="trm-action mt-5" href={growthAuthPath("register",next,via)}>Crear cuenta gratis para votar</Link>}
         <form className="mt-9 space-y-5 rounded-3xl border border-white/10 bg-white/[0.035] p-6 sm:p-8" onSubmit={submit}>
           {register ? (

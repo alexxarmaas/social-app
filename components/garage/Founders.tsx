@@ -41,7 +41,12 @@ export function FounderProgress({ count }: { count: number }) {
         className="my-3 h-2 overflow-hidden rounded-full bg-white/10">
         <div className="h-full bg-orange-500" style={{ width: count * 2 + "%" }} />
       </div>
-      <p className="text-sm leading-6 text-zinc-300">Los primeros 50 coches del Garage reciben una insignia de fundador permanente en el perfil de su propietario. Puedes seguir añadiendo coches aunque se agoten las insignias.</p>
+      <p className="text-sm leading-6 text-zinc-300">Los primeros 50 coches con foto del Garage reciben una insignia de fundador permanente en el perfil de su propietario. Puedes seguir añadiendo coches aunque se agoten las insignias.</p>
     </section>
   );
+}
+
+export async function FounderCampaign() {
+  const awards = await garageFounders();
+  return awards && awards.length < 50 ? <FounderProgress count={awards.length} /> : null;
 }

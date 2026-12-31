@@ -12,6 +12,7 @@ datasource db {
 
 // User model for authentication and profiles
 model User {
+  acquisitionSource String?
   garageFounders GarageFounder[]
   garageResults GarageResult[]
   savedProducts ProductFavorite[]

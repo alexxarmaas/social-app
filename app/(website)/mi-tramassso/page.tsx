@@ -1,3 +1,5 @@
+import { garageVotingEnabled } from "@/app/lib/garage-voting-store";
+import { currentVoteWeek } from "@/app/lib/garage-voting";
 import { FounderProfile } from "@/components/garage/Founders";
 import {marketEnabled} from "@/app/lib/marketplace";
 import {favoritesEnabled} from "@/app/lib/favorite-store";
@@ -39,6 +41,10 @@ export default async function MyTramasssoPage() {
   ]);
   if (!member) redirect("/login");
 
+  const weeklyVote = garageVotingEnabled() ? await prisma.carWeeklyVote.findUnique({
+    where: { userId_weekStart: { userId, weekStart: currentVoteWeek(new Date()).date } },
+    select: { carId: true },
+  }).catch(() => undefined) : undefined;
   const achievementCounts=await publicAchievementCounts(userId,enabled);
   const steps = buildOnboardingSteps({
     hasBio: Boolean(member.bio?.trim()),
@@ -95,6 +101,10 @@ export default async function MyTramasssoPage() {
         </nav>
 
         <CommunityInvite />
+        {weeklyVote !== undefined && <Link href="/garage#votar" className="trm-surface mt-6 flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
+          <span>{weeklyVote ? "Ya has votado esta semana" : "Elige el coche de la semana"}</span>
+          <strong className="text-orange-400">{weeklyVote ? "Ver clasificación" : "Votar ahora"} →</strong>
+        </Link>}
         <FounderProfile ownerId={userId} />
         <Achievements personal stats={{cars:member._count.cars,hasBio:Boolean(member.bio?.trim()),socialEnabled:enabled,...achievementCounts}}/>
         {marketEnabled()?<section className="trm-surface mt-8 p-6"><p className="trm-kicker">Entre particulares</p><h2 className="trm-display mt-3 text-2xl uppercase">Mercadillo del motor.</h2><div className="mt-4 flex flex-wrap gap-3"><Link className="trm-action" href="/mercadillo">Explorar anuncios</Link><Link className="trm-action-secondary" href="/mercadillo/mis-anuncios">Mis anuncios y consultas</Link></div></section>:null}

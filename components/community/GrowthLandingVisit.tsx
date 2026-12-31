@@ -8,6 +8,9 @@ export default function GrowthLandingVisit({ source }: { source: GrowthSource })
   useEffect(()=>{
     if (!sent.current) {
       sent.current = true;
+      try {
+        if (source !== "web") sessionStorage.setItem("trm.channel", source);
+      } catch { /* Storage is optional. */ }
       track("Community_Invitation_Visit",{source});
     }
   },[source]);

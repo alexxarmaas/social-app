@@ -6,6 +6,10 @@ DECLARE
 BEGIN
  INSERT INTO public."User"("id","email","username","password","updatedAt") VALUES(u1,'vote1@example.invalid','ci-voter1','fixture',CURRENT_TIMESTAMP),(u2,'vote2@example.invalid','ci-voter2','fixture',CURRENT_TIMESTAMP);
  INSERT INTO public."Car"("id","make","model","year","ownerId","updatedAt") VALUES(c1,'Test','One',2000,u1,CURRENT_TIMESTAMP),(c2,'Test','Two',2001,u1,CURRENT_TIMESTAMP);
+ IF EXISTS (SELECT FROM public."GarageFounder" WHERE "carId"=c1) THEN RAISE EXCEPTION 'Award without photo'; END IF;
+ UPDATE public."Car" SET "imageUrl"='photo1' WHERE id=c1;
+ UPDATE public."Car" SET "imageUrl"='photo2' WHERE id=c1;
+ IF (SELECT count(*) FROM public."GarageFounder" WHERE "carId"=c1) <> 1 THEN RAISE EXCEPTION 'Expected one award'; END IF;
  INSERT INTO public."CarWeeklyVote"("userId","weekStart","carId","updatedAt") VALUES(u2,monday,c1,CURRENT_TIMESTAMP);
  INSERT INTO public."CarWeeklyVote"("userId","weekStart","carId","updatedAt") VALUES(u2,monday,c2,CURRENT_TIMESTAMP) ON CONFLICT ("userId","weekStart") DO UPDATE SET "carId"=EXCLUDED."carId";
  IF NOT EXISTS(SELECT FROM public."GarageResult" WHERE "carId"=c2 AND votes=1 AND "weekStart"=monday)
