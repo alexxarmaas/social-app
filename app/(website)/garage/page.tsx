@@ -1,3 +1,4 @@
+import { FounderBadge, FounderProgress, garageFounders } from "@/components/garage/Founders";
 import { communityRegistrationReady } from "@/app/lib/community-security";
 import {getServerSession} from "next-auth";
 import {authOptions} from "@/app/lib/auth";
@@ -29,6 +30,7 @@ export default async function GaragePage({searchParams}:Props) {
   const {q,make}=filters;
   const searching=Boolean(q||make||filters.minYear||filters.maxYear);
   const {cars,total,page,pages,error}=await paginatedPublicCars(filters);
+  const founders = await garageFounders();
   const viewer=garageVotingEnabled()?(await getServerSession(authOptions))?.user?.id:undefined;
   const ballot=garageVotingEnabled()?await garageBallot(cars.map(c=>c.id),viewer):null;
   return (
@@ -50,6 +52,7 @@ export default async function GaragePage({searchParams}:Props) {
           </Link></div>
         </div>
 
+        {founders && <FounderProgress count={founders.length} />}
         <form action="/garage" method="get"
           className="trm-surface mt-10 grid min-w-0 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_100px_100px_minmax(130px,0.8fr)_auto] xl:items-end">
           <label className="min-w-0 text-xs font-bold uppercase tracking-wider text-zinc-400">
@@ -91,7 +94,7 @@ export default async function GaragePage({searchParams}:Props) {
             <Ballot week={ballot?.week??""}>
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {cars.map(car=><article key={car.id} className="grid min-w-0 grid-rows-[1fr_auto]">
-                  <CarCard car={car}/>
+                  <div><FounderBadge slot={founders?.find(row => row.carId === car.id)?.slot} /><CarCard car={car}/></div>
                   {ballot&&safeCarImage(car.imageUrl)&&<QuickVote id={car.id} count={ballot.counts.get(car.id)??0} mine={viewer===car.ownerId} signedIn={!!viewer} selected={ballot.selected} registrationOpen={communityRegistrationReady()}/>}
                 </article>)}
               </div>

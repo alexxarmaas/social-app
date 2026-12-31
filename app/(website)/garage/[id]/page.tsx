@@ -1,3 +1,4 @@
+import { FounderBadge, garageFounders } from "@/components/garage/Founders";
 import { communityRegistrationReady } from "@/app/lib/community-security";
 import CarStory from "@/components/garage/CarStory";
 import WeeklyVote from "@/components/garage/WeeklyVote";
@@ -40,6 +41,7 @@ export default async function CarDetailsPage({ params }: Props) {
   const [car, session, photos, history] = await Promise.all([publicCar(id), getServerSession(authOptions), publicCarPhotos(id),listPublicProjectHistory(id)]);
   if (!car) notFound();
   const image = safeCarImage(car.imageUrl);
+  const founder = (await garageFounders())?.find(row => row.carId === car.id);
   const mine = session?.user?.id === car.ownerId;
   const vote=garageVotingEnabled()&&image?await garageVoteStatus(car.id,session?.user?.id):null;
   const related=await relatedPublicCars(car.id,car.make);
@@ -61,6 +63,7 @@ export default async function CarDetailsPage({ params }: Props) {
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.3em] text-orange-500">Tramassso / Garage</p>
               <h1 className="car-detail-title mt-5 uppercase">{car.make} {car.model}</h1>
+              <FounderBadge slot={founder?.slot} />
               <p className="mt-4 text-sm text-zinc-400">Proyecto de <Link className="font-bold text-white underline" href={"/members/" + encodeURIComponent(car.owner.username)}>@{car.owner.username}</Link></p>
               <div className="mt-8 grid grid-cols-2 gap-3">
                 {[["Año", String(car.year)], ["Potencia", car.horsepower ? String(car.horsepower) + " CV" : "—"], ["Motor", car.engine || "—"], ["Color", car.color || "—"]].map(([label, value]) =>

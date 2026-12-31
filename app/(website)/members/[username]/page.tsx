@@ -1,3 +1,4 @@
+import { FounderProfile } from "@/components/garage/Founders";
 import {garageVotingEnabled,pastResults} from "@/app/lib/garage-voting-store";
 import Achievements from "@/components/community/Achievements";
 import {publicAchievementCounts} from "@/app/lib/achievement-store";
@@ -78,6 +79,7 @@ export default async function MemberPage({ params }: Props) {
           {member.location ? <p className="mt-4 text-xs font-medium uppercase tracking-wide text-zinc-400">📍 {member.location}</p> : null}
           <p className="mt-6 text-xs uppercase tracking-widest text-orange-500">{member.cars.length} coches en su garage</p>
         </div>
+        <FounderProfile ownerId={member.id} />
         <Achievements stats={{cars:member.cars.length,hasBio:Boolean(member.bio?.trim()),socialEnabled:enabled,...achievementCounts}}/>
         <h2 className="trm-display mt-12 text-2xl font-black uppercase tracking-wider">Sus proyectos</h2>
         {member.cars.length ? <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">{member.cars.map((car) => <CarCard key={car.id} car={car} />)}</div> :
