@@ -12,6 +12,7 @@ datasource db {
 
 // User model for authentication and profiles
 model User {
+  garageFounders GarageFounder[]
   garageResults GarageResult[]
   savedProducts ProductFavorite[]
   id        String   @id @default(uuid())
@@ -88,7 +89,16 @@ model PushSubscription {
 }
 
 // Car model for user vehicles
+model GarageFounder {
+  slot    Int     @id
+  carId   String? @unique
+  ownerId String?
+  car     Car?    @relation(fields: [carId], references: [id], onDelete: SetNull)
+  owner   User?   @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+}
+
 model Car {
+  founder GarageFounder?
   id            String   @id @default(uuid())
   make          String
   model         String
