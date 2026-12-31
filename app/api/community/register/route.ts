@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
     await prisma.user.create({
       data: {
         username: parsed.data.username, name: parsed.data.name, email: parsed.data.email,
+        acquisitionSource: parsed.data.via ?? "web",
         password: hashedPassword, role: "user", verificationRequired: true,
         accountTokens: {
           create: { purpose: "verify", tokenHash: hashAccountToken(token), expiresAt: new Date(Date.now() + 3600000) },

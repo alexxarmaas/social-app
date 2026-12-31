@@ -1,3 +1,4 @@
+import { FounderCampaign } from "@/components/garage/Founders";
 import {garageVotingEnabled} from "@/app/lib/garage-voting-store";
 import {currentVoteWeek,voteDeadline} from "@/app/lib/garage-voting";
 import {Countdown} from "@/components/garage/Voting";
@@ -104,6 +105,7 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <div className="mx-auto max-w-7xl px-4 lg:px-8"><FounderCampaign /></div>
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-5 lg:px-8 lg:py-20">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>

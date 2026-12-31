@@ -28,7 +28,7 @@
     "leaflet-defaulticon-compatibility": "^0.1.2",
     "next": "^16.2.10",
     "next-auth": "^4.24.13",
-    "nodemailer": "^9.0.3",
+    "nodemailer": "^11.4.1",
     "prisma": "6.19.3",
     "qrcode.react": "4.2.0",
     "react": "19.2.0",
@@ -60,6 +60,9 @@
     "minimatch": "^10.2.4",
     "postcss": "^8.5.10",
     "preact": "^10.27.3",
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "@prisma/config": {
+      "deepmerge-ts": "^8.0.0"
+    }
   }
 }

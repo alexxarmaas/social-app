@@ -3,14 +3,14 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { carSchema, carDatabaseData } from "@/app/lib/community";
-import { checkRateLimit } from "@/app/lib/rate-limit";
+import { persistentRateLimit } from "@/app/lib/community-security";
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
   const ownerId = session?.user?.id;
   if (!ownerId) return NextResponse.json({ error: "Inicia sesion." }, { status: 401 });
 
-  const limit = checkRateLimit("garage-create:" + ownerId, 12, 60 * 60 * 1000);
+  const limit = await persistentRateLimit("garage-create:" + ownerId, 12, 3600);
   if (!limit.allowed) {
     return NextResponse.json({ error: "Has creado demasiadas fichas." }, { status: 429 });
   }
@@ -29,12 +29,15 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const count = await prisma.car.count({ where: { ownerId } });
-    if (count >= 10) return NextResponse.json({ error: "Maximo de 10 vehiculos por cuenta." }, { status: 409 });
-    const car = await prisma.car.create({
-      data: { ...carDatabaseData(parsed.data), ownerId },
-      select: { id: true },
+    const car = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${ownerId} FOR UPDATE`;
+      if (await tx.car.count({ where: { ownerId } }) >= 10) return null;
+      return tx.car.create({
+        data: { ...carDatabaseData(parsed.data), ownerId },
+        select: { id: true },
+      });
     });
+    if (!car) return NextResponse.json({ error: "Máximo de 10 vehículos por cuenta." }, { status: 409 });
     return NextResponse.json({ id: car.id }, { status: 201 });
   } catch (error) {
     console.error("Garage create failed", error);

@@ -39,6 +39,17 @@ export default async function GrowthPage() {
     garageVotingEnabled()?prisma.carWeeklyVote.count({where:{weekStart:currentVoteWeek(now).date}}):Promise.resolve(null),
     prisma.club.count(),
   ]);
+  const sources = await prisma.$queryRaw<Array<{channel:string; total:number; enabled:number; owners:number}>>`
+    WITH cohort AS (
+      SELECT coalesce("acquisitionSource", 'Sin atribución') AS channel,
+        (NOT "verificationRequired" OR "emailVerifiedAt" IS NOT NULL) AS active,
+        EXISTS(SELECT 1 FROM "Car" c WHERE c."ownerId" = u.id) AS owner
+      FROM "User" u WHERE role = 'user' AND "createdAt" >= ${monthAgo}
+    )
+    SELECT channel, count(*)::int AS total, (count(*) FILTER (WHERE active))::int AS enabled,
+      (count(*) FILTER (WHERE active AND owner))::int AS owners
+    FROM cohort GROUP BY channel ORDER BY total DESC, channel
+  `;
   const pct=(n:number,d:number)=>d?Math.round(n/d*100)+"%":"—";
   const stats=[
     {label:"Cuentas de usuario",value:accounts,detail:active+" con acceso habilitado"},
@@ -56,6 +67,18 @@ export default async function GrowthPage() {
       <p className="mt-2 text-sm text-zinc-400">Cuentas con rol de usuario creadas en los últimos 30 días. Los permisos administrativos se excluyen.</p>
       <div className="mt-5 space-y-4">{[{label:"Registros",value:newMonth},{label:"Con acceso habilitado",value:activeMonth},{label:"Con al menos un coche",value:ownersMonth}].map(s=><div key={s.label} className="space-y-2"><div className="flex flex-wrap justify-between gap-2 text-sm"><span>{s.label}</span><strong className="tabular-nums">{s.value} · {pct(s.value,newMonth)}</strong></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-orange-500" style={{width:newMonth?s.value/newMonth*100+"%":"0%"}}/></div></div>)}</div>
       <p className="mt-5 text-xs leading-5 text-zinc-400">Pendientes de habilitar el acceso en total: {accounts-active}. Usuarios habilitados con coche: {owners} de {active} ({pct(owners,active)}).</p>
+    </section>
+    <section className="space-y-4">
+      <h2 className="font-sans text-xl font-bold">Canal de registro · 30 días</h2>
+      <p className="text-sm text-zinc-400">Canal indicado al registrarse. Las altas anteriores quedan sin atribución. Web incluye registros sin enlace de campaña.</p>
+      <div className="overflow-x-auto"><table className="w-full text-left text-sm tabular-nums">
+        <thead><tr>{["Canal","Altas","Habilitadas","Con coche"].map(label => <th key={label} className="p-2">{label}</th>)}</tr></thead>
+        <tbody>{sources.map(row => <tr key={row.channel} className="border-t border-white/10">
+          <th className="p-2 capitalize">{row.channel}</th><td className="p-2">{row.total}</td>
+          <td className="p-2">{row.enabled}</td><td className="p-2">{row.owners}</td>
+        </tr>)}</tbody>
+      </table></div>
+      {!sources.length && <p>Sin registros en este periodo.</p>}
     </section>
     <section className="space-y-4"><h2 className="font-sans text-xl font-bold">Enlaces de campaña</h2><p className="text-sm leading-6 text-zinc-400">Los eventos de visita y registro enviado incluyen el canal en Vercel Analytics. Son eventos de actividad, sin atribución individual ni garantía de alta verificada.</p>
       <div className="grid gap-3 md:grid-cols-2">{channels.map(c=><article key={c.source} className="min-w-0 space-y-3 rounded-2xl border border-white/10 p-5"><h3 className="font-bold">{c.name}</h3><p className="text-sm text-zinc-400">{c.hint}</p><a className="block break-all text-xs text-orange-400 underline" href={campaignUrl(c.source)}>{campaignUrl(c.source)}</a><CommunityInvite compact source={c.source}/></article>)}</div>

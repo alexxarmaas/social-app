@@ -1,3 +1,4 @@
+import { FounderCampaign } from "@/components/garage/Founders";
 import GrowthLandingVisit from "@/components/community/GrowthLandingVisit";
 import CommunityInvite from "@/components/community/CommunityInvite";
 import { growthSource, growthAuthPath } from "@/app/lib/growth";
@@ -38,6 +39,7 @@ export default async function StartPage({searchParams}: {searchParams: Promise<{
           {registrationOpen && <Link href={growthAuthPath("register","/garage/new",via)} className="trm-action">Crear mi garaje gratis <TramasssoIcon name="arrow" frame={false} size="sm"/></Link>}
           <Link href="/garage#votar" className="trm-action-secondary">Explorar coches</Link>
         </div>
+        <FounderCampaign />
         <div className="mt-11 grid gap-5 md:grid-cols-2">
           {steps.map((step) => (
             <Link key={step.label} href={step.href} className="trm-discovery-card group flex min-w-0 flex-col p-7">
